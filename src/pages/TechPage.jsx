@@ -77,6 +77,21 @@ export default function TechPage() {
                             application is fortified against common web vulnerabilities before it even reaches the browser.
                         </p>
                     </div>
+                    <div className="tech-item tech-highlight">
+                        <div className="tech-header">
+                            <img
+                                src="/android-studio.svg"
+                                alt="Android Studio Logo"
+                                className="tech-logo colored-logo"
+                            />
+                            <h2>Android Studio</h2>
+                        </div>
+                        <p>
+                            The primary integrated development environment (IDE) we utilize for building the native mobile application.
+                            Android Studio provides the robust toolset required to seamlessly integrate all of Nexu's core features—from
+                            real-time attendance tracking to Matrix-powered chat—into a performant, native mobile experience.
+                        </p>
+                    </div>
                 </div>
             </div>
         </div>

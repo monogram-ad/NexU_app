@@ -16,8 +16,8 @@ app.use(
             directives: {
                 defaultSrc: ["'self'"],
                 // Allow inline scripts/styles for React/Vite and external images (Unsplash/Wikimedia)
-                scriptSrc: ["'self'", "'unsafe-inline'"],
-                styleSrc: ["'self'", "'unsafe-inline'"],
+                scriptSrc: ["'self'"],
+                styleSrc: ["'self'"],
                 imgSrc: ["'self'", "data:", "https://images.unsplash.com", "https://upload.wikimedia.org"],
                 connectSrc: ["'self'"],
                 fontSrc: ["'self'", "data:"],
