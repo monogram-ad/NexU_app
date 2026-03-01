@@ -28,3 +28,91 @@
     color: var(--color-gray);
     margin-bottom: 1.5rem;
 }
+
+.problem-list {
+    font-size: 1.25rem;
+    line-height: 1.8;
+    color: var(--color-white);
+    margin-bottom: 2rem;
+    padding-left: 2rem;
+}
+
+.problem-list li {
+    margin-bottom: 0.5rem;
+    position: relative;
+}
+
+.problem-list li::marker {
+    color: var(--color-gray);
+}
+
+.feature-list {
+    list-style: none;
+    padding-left: 0;
+    margin-top: 1rem;
+}
+
+.feature-list li {
+    font-size: 1.1rem;
+    color: var(--color-gray);
+    line-height: 1.6;
+    margin-bottom: 0.75rem;
+    position: relative;
+    padding-left: 1.5rem;
+}
+
+.feature-list li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--color-white);
+    opacity: 0.5;
+}
+
+.tech-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+    margin-top: 3rem;
+}
+
+.tech-item h2 {
+    font-size: 2rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: var(--color-white);
+}
+
+.tech-item p {
+    font-size: 1.1rem;
+    margin-bottom: 0;
+}
+
+.tech-highlight {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 2rem;
+}
+
+.tech-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.tech-header h2 {
+    margin-bottom: 0;
+}
+
+.tech-logo {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+}
+
+.invert-logo {
+    filter: invert(1);
+    /* For logos that are black by default like Matrix */
+}

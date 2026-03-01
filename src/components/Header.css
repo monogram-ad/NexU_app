@@ -9,14 +9,18 @@
     align-items: center;
     z-index: 100;
     transition: padding 0.3s ease, background-color 0.3s ease;
-    mix-blend-mode: difference;
-    /* Keeps it visible on both light/dark */
     color: var(--color-white);
 }
 
 .site-header.scrolled {
     padding: 1rem 3rem;
-    /* If you want a background on scroll, you can remove mix-blend-mode here */
+    background-color: rgba(0, 0, 0, 0.85);
+    /* Dark semi-transparent background */
+    backdrop-filter: blur(10px);
+    /* Frosted glass effect */
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    /* Very subtle bottom border */
 }
 
 .header-logo a {
@@ -24,6 +28,20 @@
     font-weight: 700;
     letter-spacing: -0.02em;
     text-transform: uppercase;
+}
+
+.wave-text span {
+    display: inline-block;
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease, text-shadow 0.3s ease;
+}
+
+/* Staggered wave effect on hover */
+.wave-text:hover span {
+    transform: translateY(-4px) scale(1.05);
+    /* Slight lift and scale */
+    color: var(--color-white);
+    text-shadow: 0 4px 15px rgba(255, 255, 255, 0.4);
+    /* Premium glow */
 }
 
 .header-nav ul {

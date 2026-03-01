@@ -61,7 +61,7 @@
     background-color: var(--color-white);
     color: var(--color-black);
     z-index: 20;
-    /* High z-index to cover the ORCHIDS text (z-index: 10) */
+    /* High z-index to cover the NEXU text (z-index: 10) */
     will-change: transform;
     display: flex;
     align-items: center;

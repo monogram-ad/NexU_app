@@ -27,7 +27,7 @@ export default function Hero() {
                 }
             });
 
-            // Rescale and fade the ORCHIDS text (the "maximize" effect)
+            // Rescale and fade the NEXU text (the "maximize" effect)
             tl.to(textRef.current,
                 { scale: 1.4, opacity: 0, ease: 'power2.in' }, // Reduced scale from 2 to 1.4
                 0
@@ -74,7 +74,7 @@ export default function Hero() {
             </div>
 
             <div className="hero-content" ref={textRef}>
-                <h1 style={{ fontSize: 'clamp(3rem, 15vw, 15rem)' }}>ORCHIDS</h1>
+                <h1 style={{ fontSize: 'clamp(3rem, 15vw, 15rem)' }}>NEXU</h1>
             </div>
         </div>
     );

@@ -8,19 +8,19 @@ const topics = [
     {
         id: 'problem',
         number: '01.',
-        text: 'College life is fragmented. Students juggle multiple platforms for classes, clubs, events, and networking, leading to missed opportunities and overwhelming disorganization.',
+        text: 'In an era of digital transformation, having a structured, in-house academic management platform reflects innovation, responsibility, and institutional growth.',
         img: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&q=80&w=1200'
     },
     {
         id: 'features',
         number: '02.',
-        text: 'Orchids unifies the experience. Discover events, join communities, and manage your academic life in one seamless, centralized application.',
+        text: 'Nexu unifies the experience. Discover events, join communities, and manage your academic life in one seamless, centralized application.',
         img: 'https://images.unsplash.com/photo-1512428559087-560fa5ceab42?auto=format&fit=crop&q=80&w=1200'
     },
     {
         id: 'tech',
         number: '03.',
-        text: 'Built for speed and scale. Utilizing modern frameworks, real-time databases, and responsive design to deliver a flawless user experience.',
+        text: 'Built with React, JSX, Vite, and powered by the Matrix Protocol for secure, decentralized real-time communication.',
         img: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&q=80&w=1200'
     }
 ];
