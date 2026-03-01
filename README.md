@@ -1,16 +1,55 @@
-# React + Vite
+# NEXU - College Management Application
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Overview
+NEXU is a centralized college management and communication platform designed to unify the academic experience. It addresses the fragmentation of campus services by combining attendance tracking, assignment management, scheduling, and official communication into a single, cohesive ecosystem.
 
-Currently, two official plugins are available:
+## Tech Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+### Frontend
+- **React**: Declarative, component-driven UI for building dynamic interfaces.
+- **Vite**: Next-generation frontend tooling for rapid development and optimized production builds.
 
-## React Compiler
+### Backend & Security
+- **Node.js & Express**: Serves the application and handles routing.
+- **Helmet**: Middleware implementation enforcing strict HTTP security headers (CSP, HSTS, X-Frame-Options) to protect against common web vulnerabilities.
+- **Matrix Protocol**: Open standard framework providing a secure, decentralized, and end-to-end encrypted infrastructure for all real-time chat and communication features.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### Mobile Development
+- **Android Studio**: The primary IDE used for building the native mobile application, seamlessly integrating all core features (attendance, PYQs, Matrix chat) into a performant mobile experience.
 
-## Expanding the ESLint configuration
+## Core Features
+1. **Real-time Attendance**: Automated tracking and threshold alerts.
+2. **Assignments Management**: Centralized hub for coursework submission and review.
+3. **Dynamic Time Table**: Real-time schedule organization and room allocations.
+4. **Exam Timings**: Syllabus integration and countdown tracking.
+5. **Semester-Wise Organization**: Logical grouping for current courses and historical grade records.
+6. **Integrated PYQ Library**: Direct API connection to the college library for Previous Year Questions.
+7. **Secure Matrix Communication**: Decentralized, encrypted infrastructure for official institutional messaging.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Getting Started
+
+### Prerequisites
+- Node.js installed locally
+
+### Installation
+1. Clone the repository.
+2. Run `npm install` to install all dependencies.
+
+### Development Server
+Run the following command to start the Vite development environment:
+```bash
+npm run dev
+```
+Note: Ensure you disable or relax the strict Content Security Policy (CSP) in `server.js` if you encounter hot-module-reloading (HMR) issues during local development.
+
+### Production Build
+To create an optimized static build and serve it securely via the Express backend:
+1. Build the frontend:
+```bash
+npm run build
+```
+2. Start the secure server:
+```bash
+npm start
+```
+The application will be available at `http://localhost:3000`.
