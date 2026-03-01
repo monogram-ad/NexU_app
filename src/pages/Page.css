@@ -1,0 +1,30 @@
+.page-container {
+    min-height: 100vh;
+    background-color: var(--color-black);
+    color: var(--color-white);
+    padding-top: 15vh;
+    /* Account for fixed header */
+    padding-left: 5vw;
+    padding-right: 5vw;
+}
+
+.page-content {
+    max-width: 800px;
+    margin: 0 auto;
+    padding-bottom: 5rem;
+}
+
+.page-content h1 {
+    font-size: clamp(3rem, 8vw, 6rem);
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+    line-height: 1.1;
+}
+
+.page-content p {
+    font-size: 1.25rem;
+    line-height: 1.6;
+    color: var(--color-gray);
+    margin-bottom: 1.5rem;
+}

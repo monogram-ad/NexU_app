@@ -1,0 +1,119 @@
+.sticky-container {
+    display: flex;
+    position: relative;
+    width: 100%;
+    background-color: var(--color-black);
+}
+
+.sticky-left {
+    width: 50%;
+    padding: 10vh 5vw;
+}
+
+.sticky-text-block {
+    height: 100vh;
+    /* each text block takes up full viewport height to spread them out */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    transition: opacity 0.3s;
+    opacity: 0.3;
+    /* dim inactive ones */
+}
+
+.sticky-text-block.active {
+    opacity: 1;
+}
+
+.sticky-text-block h2 {
+    font-size: clamp(2.5rem, 6vw, 6rem);
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    line-height: 1;
+}
+
+.sticky-text-block p {
+    font-size: clamp(1rem, 2vw, 1.5rem);
+    color: var(--color-gray);
+    max-width: 80%;
+}
+
+.sticky-right {
+    width: 50%;
+    height: 100vh;
+    /* matches the viewport to pin cleanly */
+    position: relative;
+    overflow: hidden;
+}
+
+.sticky-image {
+    position: absolute;
+    top: 20%;
+    left: 10%;
+    width: 80%;
+    height: 60%;
+    border-radius: 24px;
+    object-fit: cover;
+    will-change: opacity, transform;
+}
+
+.read-more-sidebar {
+    position: absolute;
+    right: 2rem;
+    top: 50%;
+    transform: translateY(-50%) rotate(90deg);
+    transform-origin: right center;
+    z-index: 20;
+}
+
+.read-more-sidebar a {
+    color: var(--color-white);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    opacity: 0.7;
+    transition: opacity 0.3s;
+}
+
+.read-more-sidebar a:hover {
+    opacity: 1;
+}
+
+@media (max-width: 768px) {
+    .sticky-container {
+        flex-direction: column;
+    }
+
+    .sticky-left {
+        width: 100%;
+        position: relative;
+        z-index: 10;
+        /* text over image on mobile */
+        padding: 10vh 5vw;
+    }
+
+    .sticky-right {
+        width: 100%;
+        position: absolute;
+        /* stay fixed behind text */
+        top: 0;
+        left: 0;
+        z-index: 0;
+    }
+
+    .sticky-image {
+        opacity: 0.4 !important;
+        /* darken images on mobile so text is legible */
+        width: 100%;
+        height: 100%;
+        top: 0;
+        left: 0;
+        border-radius: 0;
+    }
+
+    /* Need a slightly different pinning logic for mobile if we want background to stick, 
+     but standard ScrollTrigger pin will still work fine visually */
+}

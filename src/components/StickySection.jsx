@@ -1,0 +1,116 @@
+import { useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import './StickySection.css';
+
+const topics = [
+    {
+        id: 'problem',
+        title: 'The Problem',
+        description: 'College life is fragmented. Students juggle multiple platforms for classes, clubs, events, and networking, leading to missed opportunities and overwhelming disorganization.',
+        img: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&q=80&w=1200'
+    },
+    {
+        id: 'features',
+        title: 'Core Features',
+        description: 'Orchids unifies the experience. Discover events, join communities, and manage your academic life in one seamless, centralized application.',
+        img: 'https://images.unsplash.com/photo-1512428559087-560fa5ceab42?auto=format&fit=crop&q=80&w=1200'
+    },
+    {
+        id: 'tech',
+        title: 'Tech Stack',
+        description: 'Built for speed and scale. Utilizing modern frameworks, real-time databases, and responsive design to deliver a flawless user experience.',
+        img: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&q=80&w=1200'
+    }
+];
+
+export default function StickySection() {
+    const containerRef = useRef(null);
+    const leftRef = useRef(null);
+    const rightRef = useRef(null);
+    const imagesRef = useRef([]);
+    const exploreLinkRef = useRef(null);
+    const navigate = useNavigate();
+
+    useEffect(() => {
+        let ctx = gsap.context(() => {
+
+            // Pin the right side images
+            ScrollTrigger.create({
+                trigger: containerRef.current,
+                start: 'top top',
+                end: 'bottom bottom',
+                pin: rightRef.current,
+            });
+
+            // For each text block on the left, fade in the corresponding image on the right
+            const texts = gsap.utils.toArray('.sticky-text-block');
+            texts.forEach((text, i) => {
+                ScrollTrigger.create({
+                    trigger: text,
+                    start: 'top center',
+                    end: 'bottom center',
+                    onEnter: () => activateImage(i),
+                    onEnterBack: () => activateImage(i),
+                });
+            });
+
+            function activateImage(index) {
+                imagesRef.current.forEach((img, i) => {
+                    gsap.to(img, {
+                        opacity: i === index ? 1 : 0,
+                        scale: i === index ? 1 : 1.1,
+                        duration: 0.8,
+                        ease: 'power2.out',
+                        overwrite: 'auto'
+                    });
+                });
+
+                gsap.utils.toArray('.sticky-text-block').forEach((text, i) => {
+                    text.classList.toggle('active', i === index);
+                });
+
+                if (exploreLinkRef.current) {
+                    exploreLinkRef.current.onclick = (e) => {
+                        e.preventDefault();
+                        navigate(`/${topics[index].id}`);
+                    };
+                }
+            }
+
+        }, containerRef);
+
+        return () => ctx.revert();
+    }, []);
+
+    return (
+        <div className="sticky-container" ref={containerRef}>
+            <div className="sticky-left" ref={leftRef}>
+                {topics.map((topic, index) => (
+                    <div key={topic.id} id={topic.id} className="sticky-text-block">
+                        <h2>{topic.title}</h2>
+                        <p>{topic.description}</p>
+                    </div>
+                ))}
+            </div>
+            <div className="sticky-right" ref={rightRef}>
+                {topics.map((topic, index) => (
+                    <img
+                        key={topic.id}
+                        ref={el => imagesRef.current[index] = el}
+                        src={topic.img}
+                        alt={topic.title}
+                        className="sticky-image"
+                        style={{ opacity: index === 0 ? 1 : 0 }} // first image visible by default
+                    />
+                ))}
+
+                {/* Vertical sidebar read more */}
+                <div className="read-more-sidebar">
+                    <a ref={exploreLinkRef} href={`/${topics[0].id}`}>EXPLORE MORE &mdash;</a>
+                </div>
+            </div>
+        </div>
+    );
+}
