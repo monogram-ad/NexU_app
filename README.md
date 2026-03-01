@@ -1,5 +1,9 @@
 # NEXU - College Management Application
 
+<p align="center">
+  <img src="./LOGO.png" alt="NEXU Logo" width="200" />
+</p>
+
 ## Overview
 NEXU is a centralized college management and communication platform designed to unify the academic experience. It addresses the fragmentation of campus services by combining attendance tracking, assignment management, scheduling, and official communication into a single, cohesive ecosystem.
 
