@@ -52,11 +52,13 @@ npm run build
 ```bash
 npm start
 ```
+```
+The application will be available at `http://localhost:3000`.
+```
 
 ## THIS IS THE INTRO PAGE OF THE PROJECT THAT IS YET TO BE DEVELOPED WITH THE HELP OF THIS WEBSITE AND ANDOIRD STUDIO
 
 THE WEBSITE WILL BE SETUPED WITH REDIRECT TO THE PLACE TO MAINTAIN THESE RESPECTIVELY, FOLLOWING THE DEVELOPMENT OF THE ANDROID APP, SAME WILL BE DONE FOR THE IPHONES TOO
 
 thanks
-```
-The application will be available at `http://localhost:3000`.
+
