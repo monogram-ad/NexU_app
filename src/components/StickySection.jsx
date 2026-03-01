@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import './StickySection.css';
@@ -7,20 +7,20 @@ import './StickySection.css';
 const topics = [
     {
         id: 'problem',
-        title: 'The Problem',
-        description: 'College life is fragmented. Students juggle multiple platforms for classes, clubs, events, and networking, leading to missed opportunities and overwhelming disorganization.',
+        number: '01.',
+        text: 'College life is fragmented. Students juggle multiple platforms for classes, clubs, events, and networking, leading to missed opportunities and overwhelming disorganization.',
         img: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&q=80&w=1200'
     },
     {
         id: 'features',
-        title: 'Core Features',
-        description: 'Orchids unifies the experience. Discover events, join communities, and manage your academic life in one seamless, centralized application.',
+        number: '02.',
+        text: 'Orchids unifies the experience. Discover events, join communities, and manage your academic life in one seamless, centralized application.',
         img: 'https://images.unsplash.com/photo-1512428559087-560fa5ceab42?auto=format&fit=crop&q=80&w=1200'
     },
     {
         id: 'tech',
-        title: 'Tech Stack',
-        description: 'Built for speed and scale. Utilizing modern frameworks, real-time databases, and responsive design to deliver a flawless user experience.',
+        number: '03.',
+        text: 'Built for speed and scale. Utilizing modern frameworks, real-time databases, and responsive design to deliver a flawless user experience.',
         img: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&q=80&w=1200'
     }
 ];
@@ -30,10 +30,9 @@ export default function StickySection() {
     const leftRef = useRef(null);
     const rightRef = useRef(null);
     const imagesRef = useRef([]);
-    const exploreLinkRef = useRef(null);
-    const navigate = useNavigate();
+    const [activeIndex, setActiveIndex] = useState(0);
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         let ctx = gsap.context(() => {
 
             // Pin the right side images
@@ -71,12 +70,7 @@ export default function StickySection() {
                     text.classList.toggle('active', i === index);
                 });
 
-                if (exploreLinkRef.current) {
-                    exploreLinkRef.current.onclick = (e) => {
-                        e.preventDefault();
-                        navigate(`/${topics[index].id}`);
-                    };
-                }
+                setActiveIndex(index);
             }
 
         }, containerRef);
@@ -87,12 +81,17 @@ export default function StickySection() {
     return (
         <div className="sticky-container" ref={containerRef}>
             <div className="sticky-left" ref={leftRef}>
-                {topics.map((topic, index) => (
-                    <div key={topic.id} id={topic.id} className="sticky-text-block">
-                        <h2>{topic.title}</h2>
-                        <p>{topic.description}</p>
-                    </div>
-                ))}
+                {topics.map((topic, index) => {
+                    const alignmentClass = index % 2 === 0 ? 'align-left' : 'align-right';
+                    return (
+                        <div key={topic.id} id={topic.id} className={`sticky-text-block ${alignmentClass}`}>
+                            <div className="text-content-wrapper">
+                                <div className="topic-number">{topic.number}</div>
+                                <h2 className="topic-text">{topic.text}</h2>
+                            </div>
+                        </div>
+                    )
+                })}
             </div>
             <div className="sticky-right" ref={rightRef}>
                 {topics.map((topic, index) => (
@@ -106,9 +105,11 @@ export default function StickySection() {
                     />
                 ))}
 
+                <div className="sticky-overlay"></div>
+
                 {/* Vertical sidebar read more */}
                 <div className="read-more-sidebar">
-                    <a ref={exploreLinkRef} href={`/${topics[0].id}`}>EXPLORE MORE &mdash;</a>
+                    <Link to={`/${topics[activeIndex].id}`}>EXPLORE MORE &mdash;</Link>
                 </div>
             </div>
         </div>

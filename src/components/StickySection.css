@@ -1,61 +1,130 @@
 .sticky-container {
-    display: flex;
     position: relative;
     width: 100%;
     background-color: var(--color-black);
+    display: block;
+    /* override flex from previous implementation */
 }
 
 .sticky-left {
-    width: 50%;
-    padding: 10vh 5vw;
+    position: relative;
+    width: 100%;
+    padding: 0;
+    z-index: 10;
+    pointer-events: none;
+    /* Let clicks pass through to overlay/images if needed */
 }
 
 .sticky-text-block {
     height: 100vh;
-    /* each text block takes up full viewport height to spread them out */
+    margin-bottom: 50vh;
+    /* Reduced vertical space between text blocks based on user feedback */
     display: flex;
-    flex-direction: column;
+    align-items: center;
     justify-content: center;
     transition: opacity 0.3s;
     opacity: 0.3;
-    /* dim inactive ones */
+}
+
+.sticky-text-block:last-child {
+    margin-bottom: 0;
+    /* Remove margin for the last item so it doesn't leave trailing empty space */
+}
+
+.sticky-text-block.align-left {
+    justify-content: flex-start;
+}
+
+.sticky-text-block.align-right {
+    justify-content: flex-end;
+}
+
+.text-content-wrapper {
+    display: flex;
+    gap: 2rem;
+    /* Slightly reduced gap */
+    max-width: 800px;
+    /* Reduced width to allow it to sit on one side */
+    width: 100%;
+    padding: 0 10vw;
+    /* Increased padding from the edges */
+    /* Removed pointer-events: auto so text padding doesn't block the sidebar link on the right */
 }
 
 .sticky-text-block.active {
     opacity: 1;
 }
 
-.sticky-text-block h2 {
-    font-size: clamp(2.5rem, 6vw, 6rem);
+.topic-number {
+    font-size: 1rem;
+    /* Smaller number */
     font-weight: 700;
-    text-transform: uppercase;
-    margin-bottom: 1rem;
-    line-height: 1;
+    margin-top: 0.4rem;
+    /* Visually align with the top of the large text */
 }
 
-.sticky-text-block p {
-    font-size: clamp(1rem, 2vw, 1.5rem);
-    color: var(--color-gray);
-    max-width: 80%;
+.topic-text {
+    font-size: clamp(1.2rem, 2.5vw, 2.5rem);
+    /* Significantly smaller text */
+    font-weight: 500;
+    /* slightly thinner to match Iceberg aesthetic */
+    line-height: 1.3;
+    margin: 0;
+    width: 100%;
+    letter-spacing: -0.01em;
 }
 
 .sticky-right {
-    width: 50%;
+    width: 100%;
     height: 100vh;
     /* matches the viewport to pin cleanly */
-    position: relative;
+    position: absolute;
+    top: 0;
+    left: 0;
     overflow: hidden;
+    z-index: 0;
 }
 
 .sticky-image {
     position: absolute;
-    top: 20%;
-    left: 10%;
-    width: 80%;
-    height: 60%;
-    border-radius: 24px;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
     object-fit: cover;
     will-change: opacity, transform;
+}
+
+.sticky-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.4);
+    /* darken images so text is readable */
+    z-index: 5;
+    pointer-events: none;
+}
+
+/* Subtle vertical grid lines matching Iceberg */
+.sticky-overlay::before,
+.sticky-overlay::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    height: 100%;
+    width: 1px;
+    background-color: rgba(255, 255, 255, 0.15);
+}
+
+.sticky-overlay::before {
+    left: 25%;
+}
+
+.sticky-overlay::after {
+    left: 75%;
 }
 
 .read-more-sidebar {
@@ -83,37 +152,17 @@
 }
 
 @media (max-width: 768px) {
-    .sticky-container {
+    .text-content-wrapper {
         flex-direction: column;
+        gap: 1.5rem;
     }
 
-    .sticky-left {
-        width: 100%;
-        position: relative;
-        z-index: 10;
-        /* text over image on mobile */
-        padding: 10vh 5vw;
+    .topic-number {
+        margin-top: 0;
     }
 
-    .sticky-right {
-        width: 100%;
-        position: absolute;
-        /* stay fixed behind text */
-        top: 0;
-        left: 0;
-        z-index: 0;
+    .sticky-overlay {
+        background: rgba(0, 0, 0, 0.7);
+        /* make darker on mobile to ensure readability */
     }
-
-    .sticky-image {
-        opacity: 0.4 !important;
-        /* darken images on mobile so text is legible */
-        width: 100%;
-        height: 100%;
-        top: 0;
-        left: 0;
-        border-radius: 0;
-    }
-
-    /* Need a slightly different pinning logic for mobile if we want background to stick, 
-     but standard ScrollTrigger pin will still work fine visually */
 }
