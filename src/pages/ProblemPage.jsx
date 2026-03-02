@@ -2,9 +2,13 @@ import './Page.css';
 
 export default function ProblemPage() {
     return (
-        <div className="page-container">
-            <div className="page-content">
-                <h1>Why Our College Needs This</h1>
+        <div className="split-page-wrapper">
+            <div className="split-page-left">
+                <span className="split-number">1</span>
+            </div>
+
+            <div className="split-page-middle">
+                <h1 className="split-title">THE<br />PROBLEM</h1>
                 <p>
                     In an era of rapid digital transformation, having a structured, in-house academic
                     management platform is no longer a luxury—it is an absolute necessity. It reflects innovation,
@@ -31,17 +35,19 @@ export default function ProblemPage() {
                     It acts as the single source of truth for campus life, representing a definitive step toward:
                 </p>
 
-                <ul className="problem-list">
-                    <li><strong>Academic discipline</strong>, by drastically reducing the cognitive load of tracking schedules, assignments, and announcements across entirely different apps.</li>
-                    <li><strong>Digital transparency</strong>, ensuring that every student, regardless of their social circle, has equal and immediate access to campus resources, news, and opportunities.</li>
-                    <li><strong>Student accountability</strong>, providing clear, centralized records of event participation, community engagement, and organizational leadership.</li>
-                    <li><strong>Administrative efficiency</strong>, allowing faculty and student organizers to securely manage their groups and broadcast information without relying on chaotic external social media group chats or easily lost emails.</li>
+                <ul className="feature-list">
+                    <li><strong>Academic discipline</strong>, by drastically reducing the cognitive load of tracking schedules, assignments, and announcements.</li>
+                    <li><strong>Digital transparency</strong>, ensuring that every student has equal and immediate access to campus resources.</li>
+                    <li><strong>Student accountability</strong>, providing clear records of event participation and community engagement.</li>
+                    <li><strong>Administrative efficiency</strong>, allowing faculty to securely manage groups without relying on chaotic external chats.</li>
                 </ul>
-                <p>
-                    By unifying the college experience into one seamless application, we believe this initiative will
-                    significantly elevate our college’s operational standards, foster a tighter-knit and more engaged campus community,
-                    and ultimately enhance the daily student experience. It shifts the focus from managing logistics back to what truly matters: learning, networking, and growing.
-                </p>
+            </div>
+
+            <div className="split-page-right" style={{ backgroundImage: 'url(https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&q=80&w=800)' }}>
+                <div className="right-top-text">NEXU</div>
+                <div className="right-bottom-text">
+                    Let's imagine new<br />systems and the strength<br />to bring them to life
+                </div>
             </div>
         </div>
     );

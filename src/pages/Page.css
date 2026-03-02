@@ -1,9 +1,10 @@
 .page-container {
     min-height: 100vh;
-    background-color: var(--color-black);
+    background-color: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
     color: var(--color-white);
     padding-top: 15vh;
-    /* Account for fixed header */
     padding-left: 5vw;
     padding-right: 5vw;
 }
@@ -14,54 +15,127 @@
     padding-bottom: 5rem;
 }
 
-.page-content h1 {
-    font-size: clamp(3rem, 8vw, 6rem);
-    font-weight: 700;
-    text-transform: uppercase;
-    margin-bottom: 2rem;
-    line-height: 1.1;
-}
-
-.page-content p {
-    font-size: 1.25rem;
-    line-height: 1.6;
-    color: var(--color-gray);
-    margin-bottom: 1.5rem;
-}
-
-.problem-list {
-    font-size: 1.25rem;
-    line-height: 1.8;
+/* 
+ * SPLIT LAYOUT FOR INTERNAL PAGES (Matching Icebergdoc styling) 
+ */
+.split-page-wrapper {
+    display: flex;
+    min-height: 100vh;
+    width: 100vw;
     color: var(--color-white);
-    margin-bottom: 2rem;
-    padding-left: 2rem;
+    background-color: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    overflow: hidden;
 }
 
-.problem-list li {
+.split-page-left {
+    flex: 0 0 25%;
+    display: flex;
+    justify-content: center;
+    padding-top: 15vh;
+}
+
+.split-number {
+    font-size: clamp(8rem, 20vw, 25rem);
+    font-weight: 800;
+    line-height: 0.8;
+    letter-spacing: -0.05em;
+    color: var(--color-white);
+}
+
+.split-page-middle {
+    flex: 0 0 45%;
+    padding: 15vh 3rem 2rem 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.split-title {
+    font-size: clamp(2.5rem, 4vw, 5rem);
+    font-weight: 800;
+    text-transform: uppercase;
+    line-height: 0.9;
+    margin-bottom: 1.5rem;
+    letter-spacing: -0.02em;
+    color: var(--color-white);
+}
+
+.split-page-middle p {
+    font-size: 1rem;
+    line-height: 1.4;
+    margin-bottom: 1rem;
+    margin-top: 0;
+    font-weight: 500;
+    color: var(--color-gray);
+}
+
+.split-page-middle h2 {
+    font-size: 1.25rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    margin-top: 1.5rem;
     margin-bottom: 0.5rem;
+    color: var(--color-white);
+}
+
+.split-page-right {
+    flex: 0 0 30%;
+    position: relative;
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 15vh 2.5rem 2.5rem 2.5rem;
+    color: var(--color-white);
+}
+
+.right-top-text,
+.right-bottom-text {
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    z-index: 2;
     position: relative;
 }
 
-.problem-list li::marker {
-    color: var(--color-gray);
+.right-bottom-text {
+    max-width: 200px;
+    line-height: 1.3;
 }
 
-.feature-list {
+.split-page-right::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0) 20%, rgba(0, 0, 0, 0) 80%, rgba(0, 0, 0, 0.4) 100%);
+    z-index: 1;
+}
+
+/* Modifiers for nested lists within split pages */
+.split-page-middle .feature-list {
     list-style: none;
     padding-left: 0;
-    margin-top: 1rem;
+    margin-top: 0.5rem;
+    margin-bottom: 1rem;
 }
 
-.feature-list li {
-    font-size: 1.1rem;
+.split-page-middle .feature-list li {
+    font-size: 0.95rem;
     color: var(--color-gray);
-    line-height: 1.6;
+    line-height: 1.5;
     margin-bottom: 0.75rem;
     position: relative;
     padding-left: 1.5rem;
+    font-weight: 500;
 }
 
-.feature-list li::before {
+.split-page-middle .feature-list li::before {
     content: '→';
     position: absolute;
     left: 0;
@@ -69,6 +143,7 @@
     opacity: 0.5;
 }
 
+/* Old styling preserved for backwards compatibility just in case */
 .tech-grid {
     display: flex;
     flex-direction: column;
@@ -80,12 +155,6 @@
     font-size: 2rem;
     font-weight: 600;
     margin-bottom: 0.5rem;
-    color: var(--color-white);
-}
-
-.tech-item p {
-    font-size: 1.1rem;
-    margin-bottom: 0;
 }
 
 .tech-highlight {
@@ -102,10 +171,6 @@
     margin-bottom: 1rem;
 }
 
-.tech-header h2 {
-    margin-bottom: 0;
-}
-
 .tech-logo {
     width: 40px;
     height: 40px;
@@ -114,5 +179,4 @@
 
 .invert-logo {
     filter: invert(1);
-    /* For logos that are black by default like Matrix */
 }

@@ -33,9 +33,6 @@ export default function Hero() {
                 0
             );
 
-            // Parallax the video slightly in the background
-            tl.to(videoRef.current, { yPercent: 20, ease: 'none' }, 0);
-
             // Move the white slide up from the bottom to cover everything
             tl.fromTo(whiteSlideRef.current,
                 { yPercent: 100 },
@@ -56,20 +53,11 @@ export default function Hero() {
 
     return (
         <div className="hero-container" ref={containerRef}>
-            <video
-                ref={videoRef}
-                className="hero-video"
-                autoPlay
-                muted
-                loop
-                playsInline
-                src="https://assets.codepen.io/3364/fluid-cube.mp4"
-            />
             <div className="hero-overlay"></div>
 
             <div className="white-slide" ref={whiteSlideRef}>
                 <div className="hero-subtitle-container" ref={subtitleRef}>
-                    <p className="hero-subtitle">redefining communication and tracking for students</p>
+                    <h2 className="hero-subtitle">redefining communication and tracking for students</h2>
                 </div>
             </div>
 

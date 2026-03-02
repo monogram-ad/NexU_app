@@ -77,6 +77,7 @@ export default function TechPage() {
                             application is fortified against common web vulnerabilities before it even reaches the browser.
                         </p>
                     </div>
+
                     <div className="tech-item tech-highlight">
                         <div className="tech-header">
                             <img
