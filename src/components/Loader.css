@@ -13,6 +13,11 @@
     /* Ensure loader is above everything including Header */
 }
 
+.route-transition-loader {
+    pointer-events: none;
+    animation: routeFadeOut 1s ease forwards;
+}
+
 /* HTML: <div class="loader"></div> */
 .loader {
     width: 60px;
@@ -35,5 +40,22 @@
 
     100% {
         background-position: 20px 20px, 10px 10px, 0 0
+    }
+}
+
+@keyframes routeFadeOut {
+    0% {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    99% {
+        opacity: 0;
+        visibility: visible;
+    }
+
+    100% {
+        opacity: 0;
+        visibility: hidden;
     }
 }

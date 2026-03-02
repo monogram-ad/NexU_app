@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import Lenis from '@studio-freight/lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -9,9 +9,11 @@ import Header from './components/Header';
 import PageTransition from './components/PageTransition';
 import Threads from './components/Threads';
 import HomePage from './pages/HomePage';
-import ProblemPage from './pages/ProblemPage';
-import FeaturesPage from './pages/FeaturesPage';
-import TechPage from './pages/TechPage';
+
+const ProblemPage = lazy(() => import('./pages/ProblemPage'));
+const FeaturesPage = lazy(() => import('./pages/FeaturesPage'));
+const TechPage = lazy(() => import('./pages/TechPage'));
+const THREAD_COLOR = [0.3, 0.15, 1.0];
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -31,15 +33,17 @@ function App() {
 
     lenis.on('scroll', ScrollTrigger.update);
 
-    gsap.ticker.add((time) => {
+    const tickerCallback = (time) => {
       lenis.raf(time * 1000);
-    });
+    };
+
+    gsap.ticker.add(tickerCallback);
 
     gsap.ticker.lagSmoothing(0);
 
     return () => {
       lenis.destroy();
-      gsap.ticker.remove(lenis.raf);
+      gsap.ticker.remove(tickerCallback);
     };
   }, []);
 
@@ -51,19 +55,26 @@ function App() {
             <Threads
               amplitude={1}
               distance={0.6}
-              enableMouseInteraction={true}
-              color={[0.3, 0.15, 1.0]} /* Deep purple threads to match theme */
+              enableMouseInteraction
+              color={THREAD_COLOR}
             />
           </div>
 
           <div className="app-content">
             <Header />
-            <Routes>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/problem" element={<ProblemPage />} />
-              <Route path="/features" element={<FeaturesPage />} />
-              <Route path="/tech" element={<TechPage />} />
-            </Routes>
+            <Suspense
+              fallback={
+                <div className="loader-container" aria-hidden="true">
+                  <div className="loader" />
+               </div>
+              }
+               <Routes>
+                 <Route path="/" element={<HomePage />} />
+                 <Route path="/problem" element={<ProblemPage />} />
+                 <Route path="/features" element={<FeaturesPage />} />
+                 <Route path="/tech" element={<TechPage />} />
+               </Routes>
+             </Suspense>
           </div>
         </div>
       </PageTransition>
