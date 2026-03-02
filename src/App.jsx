@@ -68,7 +68,7 @@ function App() {
                   <div className="loader" />
                </div>
               }
-               <Routes>
+               ></Suspense><Routes>
                  <Route path="/" element={<HomePage />} />
                  <Route path="/problem" element={<ProblemPage />} />
                  <Route path="/features" element={<FeaturesPage />} />
