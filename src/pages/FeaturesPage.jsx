@@ -13,7 +13,7 @@ export default function FeaturesPage() {
                     <p>
                         Stay on top of your class presence with automated tracking and seamless absence management.
                     </p>
-                    <ul className="feature-list" style={{ marginTop: '1.5rem' }}>
+                    <ul className="feature-list">
                         <li><strong>Automated Tracking:</strong> Monitor your presence across all enrolled classes instantly.</li>
                         <li><strong>Threshold Alerts:</strong> Never lose track of your attendance percentage and stay ahead of minimum requirements.</li>
                         <li><strong>Leave Management:</strong> Seamlessly apply for medical or formal leaves directly within the app.</li>
@@ -88,7 +88,7 @@ export default function FeaturesPage() {
                     <p>
                         Absolute data privacy through decentralized, end-to-end encrypted official communication channels.
                     </p>
-                    <ul className="feature-list" style={{ marginTop: '2.5rem' }}>
+                    <ul className="feature-list">
                         <li><strong>Decentralized Infrastructure:</strong> Absolute data privacy hosted on official college servers.</li>
                         <li><strong>End-to-End Encryption:</strong> Communications remain private, unlike fragmented WhatsApp groups.</li>
                         <li><strong>Official Channels:</strong> Direct lines to professors, TAs, and specific project groups.</li>

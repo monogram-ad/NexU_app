@@ -142,7 +142,7 @@ const Threads = ({ color = [1, 1, 1], amplitude = 1, distance = 0, enableMouseIn
             uniforms: {
                 iTime: { value: 0 },
                 iResolution: {
-                    value: new Color(gl.canvas.width, gl.canvas.height, gl.canvas.width / gl.canvas.height)
+                    value: new Float32Array([gl.canvas.width, gl.canvas.height, gl.canvas.width / gl.canvas.height])
                 },
                 uColor: { value: new Color(...color) },
                 uAmplitude: { value: amplitude },
@@ -156,9 +156,9 @@ const Threads = ({ color = [1, 1, 1], amplitude = 1, distance = 0, enableMouseIn
         function resize() {
             const { clientWidth, clientHeight } = container;
             renderer.setSize(clientWidth, clientHeight);
-            program.uniforms.iResolution.value.r = clientWidth;
-            program.uniforms.iResolution.value.g = clientHeight;
-            program.uniforms.iResolution.value.b = clientWidth / clientHeight;
+            program.uniforms.iResolution.value[0] = clientWidth;
+            program.uniforms.iResolution.value[1] = clientHeight;
+            program.uniforms.iResolution.value[2] = clientWidth / clientHeight;
         }
         window.addEventListener('resize', resize);
         resize();

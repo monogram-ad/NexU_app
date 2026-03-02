@@ -8,7 +8,6 @@ gsap.registerPlugin(ScrollTrigger);
 
 export default function Hero() {
     const containerRef = useRef(null);
-    const videoRef = useRef(null);
     const textRef = useRef(null);
     const whiteSlideRef = useRef(null);
     const subtitleRef = useRef(null);

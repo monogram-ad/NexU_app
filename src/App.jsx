@@ -45,8 +45,8 @@ function App() {
   return (
     <Router>
       <PageTransition>
-        <div className="app-container" style={{ position: 'relative' }}>
-          <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', zIndex: 0, pointerEvents: 'none' }}>
+        <div className="app-container">
+          <div className="threads-background">
             <Threads
               amplitude={1}
               distance={0.6}
@@ -55,7 +55,7 @@ function App() {
             />
           </div>
 
-          <div style={{ position: 'relative', zIndex: 1 }}>
+          <div className="app-content">
             <Header />
             <Routes>
               <Route path="/" element={<HomePage />} />
