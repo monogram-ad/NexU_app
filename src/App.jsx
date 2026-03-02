@@ -66,15 +66,16 @@ function App() {
               fallback={
                 <div className="loader-container" aria-hidden="true">
                   <div className="loader" />
-               </div>
+                </div>
               }
-               <Routes>
-                 <Route path="/" element={<HomePage />} />
-                 <Route path="/problem" element={<ProblemPage />} />
-                 <Route path="/features" element={<FeaturesPage />} />
-                 <Route path="/tech" element={<TechPage />} />
-               </Routes>
-             </Suspense>
+            >
+              <Routes>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/problem" element={<ProblemPage />} />
+                <Route path="/features" element={<FeaturesPage />} />
+                <Route path="/tech" element={<TechPage />} />
+              </Routes>
+            </Suspense>
           </div>
         </div>
       </PageTransition>
