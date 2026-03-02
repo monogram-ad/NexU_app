@@ -4,6 +4,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 
+import './App.css';
 import Header from './components/Header';
 import PageTransition from './components/PageTransition';
 import Threads from './components/Threads';
