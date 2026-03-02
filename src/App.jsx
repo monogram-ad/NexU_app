@@ -62,14 +62,19 @@ function App() {
 
           <div className="app-content">
             <Header />
-            <Suspense fallback={null}>
-              <Routes>
-                <Route path="/" element={<HomePage />} />
-                <Route path="/problem" element={<ProblemPage />} />
-                <Route path="/features" element={<FeaturesPage />} />
-                <Route path="/tech" element={<TechPage />} />
-              </Routes>
-            </Suspense>
+            <Suspense
+              fallback={
+                <div className="loader-container" aria-hidden="true">
+                  <div className="loader" />
+               </div>
+              }
+               <Routes>
+                 <Route path="/" element={<HomePage />} />
+                 <Route path="/problem" element={<ProblemPage />} />
+                 <Route path="/features" element={<FeaturesPage />} />
+                 <Route path="/tech" element={<TechPage />} />
+               </Routes>
+             </Suspense>
           </div>
         </div>
       </PageTransition>
