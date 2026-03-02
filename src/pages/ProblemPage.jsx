@@ -2,7 +2,7 @@ import './Page.css';
 
 export default function ProblemPage() {
     return (
-        <div className="split-page-wrapper">
+        <div className="split-page-wrapper split-page-wrapper--yellow">
             <div className="split-page-left">
                 <span className="split-number">1</span>
             </div>

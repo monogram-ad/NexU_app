@@ -2,6 +2,8 @@
 import { useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import RotatingText from './RotatingText';
+import GridMotion from './GridMotion';
 import './Hero.css';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -52,6 +54,10 @@ export default function Hero() {
 
     return (
         <div className="hero-container" ref={containerRef}>
+            <GridMotion
+                items={Array(28).fill('https://images.unsplash.com/photo-1748370987492-eb390a61dcda?q=80&w=3464&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D')}
+                gradientColor="#000"
+            />
             <div className="hero-overlay"></div>
 
             <div className="white-slide" ref={whiteSlideRef}>
@@ -62,6 +68,20 @@ export default function Hero() {
 
             <div className="hero-content" ref={textRef}>
                 <h1 style={{ fontSize: 'clamp(3rem, 15vw, 15rem)' }}>NEXU</h1>
+                <div className="hero-rotating-text">
+                    <RotatingText
+                        texts={['One campus, one platform.', 'Built for students.', 'Built for faculty.', 'Built for growth.', 'No more missed updates.']}
+                        staggerFrom="last"
+                        initial={{ y: '100%' }}
+                        animate={{ y: 0 }}
+                        exit={{ y: '-120%' }}
+                        staggerDuration={0.025}
+                        splitLevelClassName="rotating-overflow"
+                        transition={{ type: 'spring', damping: 30, stiffness: 400 }}
+                        rotationInterval={2500}
+                        splitBy="words"
+                    />
+                </div>
             </div>
         </div>
     );

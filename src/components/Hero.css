@@ -93,3 +93,18 @@
     text-transform: uppercase;
     margin: 0;
 }
+
+.hero-rotating-text {
+    margin-top: 1rem;
+    font-size: clamp(1rem, 2vw, 1.5rem);
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    color: rgba(255, 255, 255, 0.85);
+    display: flex;
+    justify-content: center;
+}
+
+.rotating-overflow {
+    overflow: hidden;
+    padding-bottom: 4px;
+}

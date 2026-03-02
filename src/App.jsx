@@ -5,15 +5,41 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 
 import './App.css';
-import Header from './components/Header';
+import CardNav from './components/CardNav';
 import PageTransition from './components/PageTransition';
-import Threads from './components/Threads';
+import ScrollCanvas from './components/ScrollCanvas';
 import HomePage from './pages/HomePage';
+
+const NAV_ITEMS = [
+  {
+    label: 'The Problem',
+    bgColor: '#0D0716',
+    textColor: '#fff',
+    links: [
+      { label: 'Why Nexu?', ariaLabel: 'Why Nexu', href: '/problem' },
+    ]
+  },
+  {
+    label: 'Features',
+    bgColor: '#170D27',
+    textColor: '#fff',
+    links: [
+      { label: 'Core Features', ariaLabel: 'Core Features', href: '/features' },
+    ]
+  },
+  {
+    label: 'Tech Stack',
+    bgColor: '#271E37',
+    textColor: '#fff',
+    links: [
+      { label: 'Our Stack', ariaLabel: 'Our Tech Stack', href: '/tech' },
+    ]
+  }
+];
 
 const ProblemPage = lazy(() => import('./pages/ProblemPage'));
 const FeaturesPage = lazy(() => import('./pages/FeaturesPage'));
 const TechPage = lazy(() => import('./pages/TechPage'));
-const THREAD_COLOR = [0.3, 0.15, 1.0];
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -51,17 +77,15 @@ function App() {
     <Router>
       <PageTransition>
         <div className="app-container">
-          <div className="threads-background">
-            <Threads
-              amplitude={1}
-              distance={0.6}
-              enableMouseInteraction
-              color={THREAD_COLOR}
-            />
-          </div>
-
           <div className="app-content">
-            <Header />
+            <CardNav
+              items={NAV_ITEMS}
+              baseColor="#000000"
+              menuColor="#fff"
+              buttonBgColor="#fff"
+              buttonTextColor="#000"
+              ease="power3.out"
+            />
             <Suspense
               fallback={
                 <div className="loader-container" aria-hidden="true">

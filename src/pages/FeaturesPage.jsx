@@ -3,7 +3,7 @@ import './Page.css';
 export default function FeaturesPage() {
     return (
         <>
-            <div className="split-page-wrapper">
+            <div className="split-page-wrapper split-page-wrapper--white">
                 <div className="split-page-left">
                     <span className="split-number">1</span>
                 </div>
@@ -28,7 +28,7 @@ export default function FeaturesPage() {
                 </div>
             </div>
 
-            <div className="split-page-wrapper">
+            <div className="split-page-wrapper split-page-wrapper--white">
                 <div className="split-page-left">
                     <span className="split-number">2</span>
                 </div>
@@ -53,7 +53,7 @@ export default function FeaturesPage() {
                 </div>
             </div>
 
-            <div className="split-page-wrapper">
+            <div className="split-page-wrapper split-page-wrapper--white">
                 <div className="split-page-left">
                     <span className="split-number">3</span>
                 </div>
@@ -78,7 +78,7 @@ export default function FeaturesPage() {
                 </div>
             </div>
 
-            <div className="split-page-wrapper">
+            <div className="split-page-wrapper split-page-wrapper--white">
                 <div className="split-page-left">
                     <span className="split-number">4</span>
                 </div>

@@ -1,21 +1,27 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import './Loader.css';
+import './PageTransition.css';
 
 export default function PageTransition({ children }) {
     const location = useLocation();
+    const [loading, setLoading] = useState(false);
 
     useEffect(() => {
-        // Scroll to top immediately on route change
         window.scrollTo(0, 0);
+        setLoading(true);
+        const timer = setTimeout(() => setLoading(false), 1300);
+        return () => clearTimeout(timer);
     }, [location.pathname]);
 
     return (
         <>
-            <div key={location.pathname} className="loader-container route-transition-loader">
-                <div className="loader"></div>
-            </div>
+            {loading && (
+                <div className="page-preloader">
+                    <span className="page-preloader-text">NEXU</span>
+                </div>
+            )}
             {children}
         </>
     );
 }
+
