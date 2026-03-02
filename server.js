@@ -15,18 +15,19 @@ app.use(
         contentSecurityPolicy: {
             directives: {
                 defaultSrc: ["'self'"],
-                // Allow inline scripts/styles for React/Vite and external images (Unsplash/Wikimedia)
-                scriptSrc: ["'self'"],
-                styleSrc: ["'self'"],
-                imgSrc: ["'self'", "data:", "https://images.unsplash.com", "https://upload.wikimedia.org"],
-                connectSrc: ["'self'"],
+                // Allow inline scripts/styles for React/Vite and external images
+                // Some animation/libs can rely on eval/new Function in production.
+                scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'"],
+                styleSrc: ["'self'", "'unsafe-inline'"],
+                imgSrc: ["'self'", "data:", "https://lawgsngqaeijgjlvetbc.supabase.co", "https://images.unsplash.com", "https://upload.wikimedia.org"],
+                connectSrc: ["'self'", "https://lawgsngqaeijgjlvetbc.supabase.co", "wss://lawgsngqaeijgjlvetbc.supabase.co"],
                 fontSrc: ["'self'", "data:"],
                 objectSrc: ["'none'"],
                 mediaSrc: ["'self'"],
-                frameSrc: ["'none'"], // Prevent embedding other sites
+                frameSrc: ["'self'", "https://lawgsngqaeijgjlvetbc.supabase.co"],
             },
         },
-        crossOriginEmbedderPolicy: false, // Set false if loading standard external images
+        crossOriginEmbedderPolicy: false,
     })
 );
 

@@ -1,19 +1,20 @@
-import { useLayoutEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { gsap } from 'gsap';
-import { GoArrowUpRight } from 'react-icons/go';
+import { useAuth } from '../context/useAuth';
 import './CardNav.css';
-
+import React, { useState, useRef, useLayoutEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { GoArrowUpRight } from 'react-icons/go';
+import gsap from 'gsap';
 const CardNav = ({
-    logoText = 'NEXU',
     items,
     className = '',
     ease = 'power3.out',
     baseColor = '#fff',
     menuColor,
     buttonBgColor,
-    buttonTextColor
+    buttonTextColor,
+    isInternalPage
 }) => {
+    const { user, profile, signOut } = useAuth();
     const [isHamburgerOpen, setIsHamburgerOpen] = useState(false);
     const [isExpanded, setIsExpanded] = useState(false);
     const navRef = useRef(null);
@@ -148,17 +149,47 @@ const CardNav = ({
                     </div>
 
                     <div className="logo-container" onClick={() => handleLinkClick('/')}>
-                        <span className="card-nav-logo-text">NEXU</span>
+                        <span className="card-nav-logo-text" style={{ color: menuColor || '#fff' }}>NEXU</span>
                     </div>
 
-                    <button
-                        type="button"
-                        className="card-nav-cta-button"
-                        style={{ backgroundColor: buttonBgColor, color: buttonTextColor }}
-                        onClick={() => handleLinkClick('/')}
-                    >
-                        Get Started
-                    </button>
+                    {!user ? (
+                        <button
+                            type="button"
+                            className="card-nav-cta-button"
+                            style={{ backgroundColor: buttonBgColor, color: buttonTextColor }}
+                            onClick={() => handleLinkClick('/login')}
+                        >
+                            Get Started
+                        </button>
+                    ) : (
+                        <div className="auth-nav-group">
+                            {!isInternalPage ? (
+                                <button
+                                    type="button"
+                                    className="card-nav-cta-button"
+                                    style={{ backgroundColor: buttonBgColor, color: buttonTextColor }}
+                                    onClick={() => handleLinkClick('/dashboard')}
+                                >
+                                    Dashboard
+                                </button>
+                            ) : (
+                                <>
+                                    <span className="user-role-badge">{profile?.role}</span>
+                                    <button
+                                        type="button"
+                                        className="card-nav-cta-button logout-button"
+                                        style={{ backgroundColor: '#ff6a41', color: '#fff' }}
+                                        onClick={async () => {
+                                            await signOut();
+                                            handleLinkClick('/login');
+                                        }}
+                                    >
+                                        Logout
+                                    </button>
+                                </>
+                            )}
+                        </div>
+                    )}
                 </div>
 
                 <div className="card-nav-content" aria-hidden={!isExpanded}>
