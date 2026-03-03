@@ -6,6 +6,13 @@ import { assignmentApi, scheduleApi } from '../lib/localBase';
 import './Page.css';
 
 const WEEK_DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const toLocalDateKey = (dateLike = new Date()) => {
+    const d = dateLike instanceof Date ? dateLike : new Date(dateLike);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+};
 
 export default function AssignmentsScheduling() {
     const { user, profile, loading: authLoading, profileError, isTeacher } = useAuth();
@@ -82,10 +89,6 @@ export default function AssignmentsScheduling() {
         },
     });
 
-    if (authLoading) return <div className="page-container">Loading...</div>;
-    if (!user) return <Navigate to="/login" />;
-    if (profileError) return <div className="page-container">{profileError}</div>;
-
     const assignments = assignmentsQuery.data ?? [];
     const schedule = scheduleQuery.data ?? [];
     const deadlineMap = useMemo(() => {
@@ -108,11 +111,15 @@ export default function AssignmentsScheduling() {
         for (let i = 0; i < startPadding; i += 1) cells.push(null);
         for (let d = 1; d <= lastDay.getDate(); d += 1) {
             const date = new Date(year, month, d);
-            const iso = date.toISOString().split('T')[0];
+            const iso = toLocalDateKey(date);
             cells.push({ day: d, iso, count: deadlineMap.get(iso) || 0 });
         }
         return cells;
     }, [calendarMonth, deadlineMap]);
+
+    if (authLoading) return <div className="page-container">Loading...</div>;
+    if (!user) return <Navigate to="/login" />;
+    if (profileError) return <div className="page-container">{profileError}</div>;
 
     return (
         <div className="page-container">

@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
+import { pipeline } from 'node:stream/promises';
 import { DatabaseSync } from 'node:sqlite';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -14,6 +15,9 @@ const PORT = process.env.PORT || 3000;
 
 const dataDir = path.join(__dirname, 'data');
 fs.mkdirSync(dataDir, { recursive: true });
+const uploadsDir = path.join(dataDir, 'uploads');
+const resourceUploadsDir = path.join(uploadsDir, 'resources');
+fs.mkdirSync(resourceUploadsDir, { recursive: true });
 const dbPath = path.join(dataDir, 'nexu.db');
 const db = new DatabaseSync(dbPath);
 
@@ -63,6 +67,24 @@ const authRateLimit = (req, res, next) => {
 
 const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 const isValidUsername = (username) => /^[a-z0-9_]{3,30}$/.test(username);
+const sanitizeUsername = (value) =>
+  String(value || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9_]/g, '_')
+    .replace(/_+/g, '_')
+    .replace(/^_+|_+$/g, '');
+const normalizeGeneratedUsername = (value) => {
+  let username = sanitizeUsername(value);
+  if (username.length > 30) username = username.slice(0, 30);
+  if (username.length < 3) {
+    const suffix = crypto.randomBytes(2).toString('hex');
+    username = `${username || 'user'}_${suffix}`;
+    if (username.length > 30) username = username.slice(0, 30);
+  }
+  if (username.length < 3) username = 'user';
+  return username;
+};
 const isValidPassword = (password) => {
   if (typeof password !== 'string') return false;
   if (password.length < 8 || password.length > 72) return false;
@@ -143,7 +165,7 @@ db.exec(`
   CREATE TABLE IF NOT EXISTS users (
     id TEXT PRIMARY KEY,
     email TEXT NOT NULL UNIQUE,
-    username TEXT,
+    username TEXT NOT NULL,
     password TEXT NOT NULL,
     created_at TEXT NOT NULL
   );
@@ -247,6 +269,63 @@ if (!profileColumns.some((column) => column.name === 'username')) {
   db.exec('ALTER TABLE profiles ADD COLUMN username TEXT');
 }
 
+const usernameExistsStmt = db.prepare('SELECT 1 FROM users WHERE username = ? LIMIT 1');
+const updateUserUsernameStmt = db.prepare('UPDATE users SET username = ? WHERE id = ?');
+const updateProfileUsernameStmt = db.prepare('UPDATE profiles SET username = ? WHERE id = ?');
+
+const makeUniqueUsername = (baseUsername) => {
+  const normalizedBase = normalizeGeneratedUsername(baseUsername);
+  let candidate = normalizedBase;
+  let suffix = 1;
+  while (usernameExistsStmt.get(candidate)) {
+    const suffixText = `_${suffix}`;
+    const trimmedBase = (normalizedBase.slice(0, Math.max(1, 30 - suffixText.length)) || 'user').replace(/_+$/g, '');
+    candidate = `${trimmedBase}${suffixText}`.slice(0, 30);
+    suffix += 1;
+  }
+  return candidate;
+};
+
+const missingUsernameUsers = db.prepare("SELECT id, email FROM users WHERE username IS NULL OR trim(username) = ''").all();
+missingUsernameUsers.forEach((row) => {
+  const emailPrefix = String(row.email || 'user').split('@')[0];
+  const candidate = makeUniqueUsername(emailPrefix);
+  updateUserUsernameStmt.run(candidate, row.id);
+  updateProfileUsernameStmt.run(candidate, row.id);
+});
+
+const refreshedUserColumns = db.prepare('PRAGMA table_info(users)').all();
+const usernameColumn = refreshedUserColumns.find((column) => column.name === 'username');
+if (usernameColumn && usernameColumn.notnull === 0) {
+  try {
+    db.exec('BEGIN');
+    db.exec(`
+      CREATE TABLE users_new (
+        id TEXT PRIMARY KEY,
+        email TEXT NOT NULL UNIQUE,
+        username TEXT NOT NULL,
+        password TEXT NOT NULL,
+        created_at TEXT NOT NULL
+      );
+    `);
+    db.exec(`
+      INSERT INTO users_new (id, email, username, password, created_at)
+      SELECT id, email, username, password, created_at
+      FROM users;
+    `);
+    db.exec('DROP TABLE users');
+    db.exec('ALTER TABLE users_new RENAME TO users');
+    db.exec('COMMIT');
+  } catch (err) {
+    try {
+      db.exec('ROLLBACK');
+    } catch {
+      // Ignore rollback failures if no transaction is active.
+    }
+    throw err;
+  }
+}
+
 const resourceColumns = db.prepare('PRAGMA table_info(resources)').all();
 if (!resourceColumns.some((column) => column.name === 'deadline')) {
   db.exec('ALTER TABLE resources ADD COLUMN deadline TEXT');
@@ -255,23 +334,6 @@ if (!resourceColumns.some((column) => column.name === 'deadline')) {
 db.exec('CREATE UNIQUE INDEX IF NOT EXISTS users_username_unique ON users(username)');
 db.exec('CREATE INDEX IF NOT EXISTS sessions_user_id_idx ON sessions(user_id)');
 db.exec('CREATE INDEX IF NOT EXISTS sessions_expires_idx ON sessions(expires_at)');
-
-const usernameExistsStmt = db.prepare('SELECT 1 FROM users WHERE username = ? LIMIT 1');
-const updateUserUsernameStmt = db.prepare('UPDATE users SET username = ? WHERE id = ?');
-const updateProfileUsernameStmt = db.prepare('UPDATE profiles SET username = ? WHERE id = ?');
-
-const missingUsernameUsers = db.prepare("SELECT id, email FROM users WHERE username IS NULL OR trim(username) = ''").all();
-missingUsernameUsers.forEach((row) => {
-  const emailPrefix = String(row.email || 'user').split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '_') || 'user';
-  let candidate = emailPrefix;
-  let suffix = 1;
-  while (usernameExistsStmt.get(candidate)) {
-    candidate = `${emailPrefix}_${suffix}`;
-    suffix += 1;
-  }
-  updateUserUsernameStmt.run(candidate, row.id);
-  updateProfileUsernameStmt.run(candidate, row.id);
-});
 
 const plainPasswordRows = db.prepare("SELECT id, password FROM users WHERE instr(password, '$') = 0").all();
 plainPasswordRows.forEach((row) => {
@@ -320,6 +382,7 @@ app.use((req, res, next) => {
 });
 
 app.use(express.json({ limit: '15mb' }));
+app.use('/uploads', express.static(uploadsDir));
 
 app.use('/api', (req, _res, next) => {
   const publicAuthPaths = new Set(['/auth/signup', '/auth/signin']);
@@ -355,7 +418,7 @@ app.post('/api/auth/signup', authRateLimit, (req, res) => {
   let normalizedUsername = String(username || '').trim().toLowerCase();
 
   if (!normalizedUsername && normalizedEmail) {
-    normalizedUsername = normalizedEmail.split('@')[0];
+    normalizedUsername = normalizeGeneratedUsername(normalizedEmail.split('@')[0]);
   }
 
   if (!normalizedEmail || !normalizedUsername || !password) {
@@ -393,18 +456,30 @@ app.post('/api/auth/signup', authRateLimit, (req, res) => {
     return res.status(400).json({ error: 'Invalid field of study' });
   }
 
-  db.prepare('INSERT INTO users (id, email, username, password, created_at) VALUES (?, ?, ?, ?, ?)').run(
-    userId,
-    normalizedEmail,
-    normalizedUsername,
-    hashPassword(password),
-    createdAt
-  );
+  try {
+    db.exec('BEGIN');
+    db.prepare('INSERT INTO users (id, email, username, password, created_at) VALUES (?, ?, ?, ?, ?)').run(
+      userId,
+      normalizedEmail,
+      normalizedUsername,
+      hashPassword(password),
+      createdAt
+    );
 
-  db.prepare(`
-    INSERT INTO profiles (id, email, username, role, field_of_study, created_at, updated_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?)
-  `).run(userId, normalizedEmail, normalizedUsername, roleValue, branch, createdAt, createdAt);
+    db.prepare(`
+      INSERT INTO profiles (id, email, username, role, field_of_study, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `).run(userId, normalizedEmail, normalizedUsername, roleValue, branch, createdAt, createdAt);
+    db.exec('COMMIT');
+  } catch (err) {
+    try {
+      db.exec('ROLLBACK');
+    } catch {
+      // Ignore rollback failures if no transaction is active.
+    }
+    console.error('Signup transaction failed:', err);
+    return res.status(500).json({ error: 'Could not create account' });
+  }
 
   const sessionMeta = createSession(userId, req);
   const user = { id: userId, email: normalizedEmail, username: normalizedUsername, created_at: createdAt };
@@ -598,6 +673,43 @@ app.get('/api/resources', (req, res) => {
   return res.json({ data: rows });
 });
 
+app.put('/api/uploads/resources', async (req, res) => {
+  const requester = getRequesterProfile(req);
+  if (!requester || requester.role !== 'teacher') {
+    return res.status(403).json({ error: 'Only teachers can upload resources' });
+  }
+
+  const contentType = String(req.headers['content-type'] || '').toLowerCase();
+  if (!contentType.startsWith('application/pdf')) {
+    return res.status(400).json({ error: 'Only PDF uploads are allowed' });
+  }
+
+  const contentLength = Number(req.headers['content-length'] || 0);
+  if (!Number.isFinite(contentLength) || contentLength <= 0 || contentLength > MAX_FILE_DATA_URL_LEN) {
+    return res.status(400).json({ error: 'PDF file size must be under 12MB' });
+  }
+
+  const originalName = String(req.query.name || 'resource.pdf').trim();
+  const baseName = path.basename(originalName).replace(/[^a-z0-9._-]/gi, '_') || 'resource.pdf';
+  const finalName = baseName.toLowerCase().endsWith('.pdf') ? baseName : `${baseName}.pdf`;
+  const storedName = `${newId()}-${finalName}`;
+  const destinationPath = path.join(resourceUploadsDir, storedName);
+
+  try {
+    await pipeline(req, fs.createWriteStream(destinationPath, { flags: 'wx' }));
+    return res.json({
+      file_url: `/uploads/resources/${storedName}`,
+    });
+  } catch (err) {
+    try {
+      fs.rmSync(destinationPath, { force: true });
+    } catch {
+      // best-effort cleanup
+    }
+    return res.status(500).json({ error: err?.message || 'Failed to upload file' });
+  }
+});
+
 app.post('/api/resources', (req, res) => {
   const requester = getRequesterProfile(req);
   if (!requester || requester.role !== 'teacher') {
@@ -621,8 +733,14 @@ app.post('/api/resources', (req, res) => {
     return res.status(400).json({ error: 'Invalid field of study' });
   }
 
-  if (!isPdfDataUrl(file_url) || String(file_url).length > MAX_FILE_DATA_URL_LEN) {
-    return res.status(400).json({ error: 'Only PDF uploads are allowed, and file size must be under 12MB' });
+  const fileUrl = String(file_url || '').trim();
+  if (!fileUrl.startsWith('/uploads/resources/')) {
+    return res.status(400).json({ error: 'Invalid uploaded file URL' });
+  }
+
+  const storedPath = path.join(uploadsDir, fileUrl.replace(/^\/uploads\//, ''));
+  if (!storedPath.startsWith(resourceUploadsDir) || !fs.existsSync(storedPath)) {
+    return res.status(400).json({ error: 'Uploaded file not found' });
   }
 
   if (normalizedType === 'assignment' && !isIsoDateOnly(String(deadline || ''))) {
@@ -632,7 +750,7 @@ app.post('/api/resources', (req, res) => {
   db.prepare(`
     INSERT INTO resources (id, title, file_url, type, teacher_id, field_of_study, deadline, created_at)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-  `).run(newId(), normalizedTitle, file_url, normalizedType, requester.id, branch, deadline || null, nowIso());
+  `).run(newId(), normalizedTitle, fileUrl, normalizedType, requester.id, branch, deadline || null, nowIso());
 
   return res.json({ ok: true });
 });

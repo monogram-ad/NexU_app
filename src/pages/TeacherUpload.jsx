@@ -4,12 +4,7 @@ import { Navigate } from 'react-router-dom';
 import './Page.css';
 import { resourceApi } from '../lib/localBase';
 
-const fileToDataUrl = (file) => new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result || ''));
-    reader.onerror = () => reject(new Error('Failed to read file'));
-    reader.readAsDataURL(file);
-});
+const MAX_UPLOAD_BYTES = 12 * 1024 * 1024;
 
 export default function TeacherUpload() {
     const { user, loading: authLoading, isTeacher } = useAuth();
@@ -47,8 +42,14 @@ export default function TeacherUpload() {
         setMessage({ text: 'Uploading...', type: 'info' });
 
         try {
+            if (file.type !== 'application/pdf') {
+                throw new Error('Only PDF uploads are allowed');
+            }
+            if (file.size <= 0 || file.size > MAX_UPLOAD_BYTES) {
+                throw new Error('PDF file size must be under 12MB');
+            }
             const chosenField = field;
-            const publicUrl = await fileToDataUrl(file);
+            const publicUrl = await resourceApi.uploadPdf(file);
 
             await uploadResource(file, chosenField, publicUrl);
             alert(`Uploaded successfully to ${chosenField}!`);
@@ -80,7 +81,6 @@ export default function TeacherUpload() {
                             type="text"
                             value={title}
                             onChange={(e) => setTitle(e.target.value)}
-                            required
                             placeholder="e.g. Unit 1: Introduction to Neural Networks"
                         />
                     </div>

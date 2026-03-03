@@ -15,7 +15,12 @@ const setSessionToken = (token) => {
 
 const apiFetch = async (path, options = {}) => {
   const headers = new Headers(options.headers || {});
-  headers.set('Content-Type', 'application/json');
+  const hasBody = options.body !== undefined && options.body !== null;
+  const isFormDataBody = typeof FormData !== 'undefined' && options.body instanceof FormData;
+  const isBlobBody = typeof Blob !== 'undefined' && options.body instanceof Blob;
+  if (hasBody && !isFormDataBody && !isBlobBody && !headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json');
+  }
 
   const sessionToken = getSessionToken();
   if (sessionToken) {
@@ -53,8 +58,10 @@ export const authApi = {
       body: JSON.stringify({ email, username, password, role, fieldOfStudy }),
     });
 
-    const token = data?.session?.token || null;
-    setSessionToken(token);
+    const token = data?.session?.token;
+    if (token !== undefined && token !== null && token !== '') {
+      setSessionToken(token);
+    }
     return data;
   },
 
@@ -64,8 +71,10 @@ export const authApi = {
       body: JSON.stringify({ identifier, password }),
     });
 
-    const token = data?.session?.token || null;
-    setSessionToken(token);
+    const token = data?.session?.token;
+    if (token !== undefined && token !== null && token !== '') {
+      setSessionToken(token);
+    }
     return data;
   },
 
@@ -117,6 +126,34 @@ export const resourceApi = {
     const qs = new URLSearchParams({ field: fieldOfStudy });
     const data = await apiFetch(`/api/resources?${qs.toString()}`, { method: 'GET' });
     return data.data ?? [];
+  },
+
+  async uploadPdf(file) {
+    const sessionToken = getSessionToken();
+    const fileName = typeof file?.name === 'string' ? file.name : 'resource.pdf';
+    const qs = new URLSearchParams({ name: fileName });
+    const headers = new Headers();
+    headers.set('Content-Type', file?.type || 'application/pdf');
+    if (sessionToken) headers.set('x-session-token', sessionToken);
+
+    const res = await fetch(`/api/uploads/resources?${qs.toString()}`, {
+      method: 'PUT',
+      headers,
+      body: file,
+    });
+
+    let payload = {};
+    try {
+      payload = await res.json();
+    } catch {
+      payload = {};
+    }
+
+    if (!res.ok) {
+      throw new Error(payload?.error || `Upload failed (${res.status})`);
+    }
+
+    return payload.file_url;
   },
 
   async create(resource) {

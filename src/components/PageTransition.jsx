@@ -8,7 +8,6 @@ export default function PageTransition({ children }) {
 
     useEffect(() => {
         window.scrollTo(0, 0);
-        // eslint-disable-next-line react-hooks/set-state-in-effect
         setLoading(true);
         const timer = setTimeout(() => setLoading(false), 1300);
         return () => clearTimeout(timer);
@@ -25,4 +24,3 @@ export default function PageTransition({ children }) {
         </>
     );
 }
-

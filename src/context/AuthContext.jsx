@@ -31,15 +31,29 @@ export const AuthProvider = ({ children }) => {
 
         const init = async () => {
             setLoading(true);
-            const { session: initialSession } = await authApi.getSession();
-            if (!active) return;
-            setSession(initialSession);
-            if (initialSession?.user) {
-                await fetchProfile(initialSession.user.id);
-            } else {
-                setProfile(null);
-                setProfileError('');
-                setLoading(false);
+            try {
+                const { session: initialSession } = await authApi.getSession();
+                if (!active) return;
+
+                setSession(initialSession);
+
+                if (active && initialSession?.user) {
+                    await fetchProfile(initialSession.user.id);
+                } else if (active) {
+                    setProfile(null);
+                    setProfileError('');
+                }
+            } catch (err) {
+                console.error('Failed to initialize auth session:', err);
+                if (active) {
+                    setSession(null);
+                    setProfile(null);
+                    setProfileError(err?.message || 'Unexpected error initializing session');
+                }
+            } finally {
+                if (active) {
+                    setLoading(false);
+                }
             }
         };
 

@@ -10,6 +10,7 @@ export default function MatrixProtocol() {
     const queryClient = useQueryClient();
     const [selectedChannelId, setSelectedChannelId] = useState('');
     const [draft, setDraft] = useState('');
+    const [postError, setPostError] = useState('');
 
     const channelsQuery = useQuery({
         queryKey: ['channels'],
@@ -37,7 +38,11 @@ export default function MatrixProtocol() {
                 body: draft.trim(),
             });
         },
+        onError: (error, _variables) => {
+            setPostError(error?.message || 'Failed to send message. Please try again.');
+        },
         onSuccess: () => {
+            setPostError('');
             setDraft('');
             queryClient.invalidateQueries({ queryKey: ['channel-messages', selectedChannelId] });
         },
@@ -94,7 +99,10 @@ export default function MatrixProtocol() {
                         <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.8rem' }}>
                             <input
                                 value={draft}
-                                onChange={(e) => setDraft(e.target.value)}
+                                onChange={(e) => {
+                                    setDraft(e.target.value);
+                                    if (postError) setPostError('');
+                                }}
                                 placeholder="Write an official update..."
                             />
                             <button
@@ -106,6 +114,7 @@ export default function MatrixProtocol() {
                                 {postMessage.isPending ? 'Sending...' : 'Send'}
                             </button>
                         </div>
+                        {postError && <p style={{ color: '#ff8b8b', marginTop: '0.6rem' }}>{postError}</p>}
                     </section>
                 </div>
             </div>

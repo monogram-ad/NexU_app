@@ -5,6 +5,7 @@ const SpotlightCard = ({ children, className = '', spotlightColor = 'rgba(255, 2
     const divRef = useRef(null);
 
     const handleMouseMove = (e) => {
+        if (!divRef.current) return;
         const rect = divRef.current.getBoundingClientRect();
         const x = e.clientX - rect.left;
         const y = e.clientY - rect.top;
