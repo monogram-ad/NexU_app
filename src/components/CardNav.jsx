@@ -128,6 +128,20 @@ const CardNav = ({
         }
     };
 
+    const handleLogout = async () => {
+        setIsHamburgerOpen(false);
+        setIsExpanded(false);
+
+        try {
+            await Promise.race([
+                signOut(),
+                new Promise((resolve) => setTimeout(resolve, 5000)),
+            ]);
+        } finally {
+            navigate('/login', { replace: true });
+        }
+    };
+
     const setCardRef = i => el => {
         if (el) cardsRef.current[i] = el;
     };
@@ -179,10 +193,7 @@ const CardNav = ({
                                         type="button"
                                         className="card-nav-cta-button logout-button"
                                         style={{ backgroundColor: '#ff6a41', color: '#fff' }}
-                                        onClick={async () => {
-                                            await signOut();
-                                            handleLinkClick('/login');
-                                        }}
+                                        onClick={handleLogout}
                                     >
                                         Logout
                                     </button>

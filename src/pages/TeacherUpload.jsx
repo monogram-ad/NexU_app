@@ -2,12 +2,20 @@ import { useState } from 'react';
 import { useAuth } from '../context/useAuth';
 import { Navigate } from 'react-router-dom';
 import './Page.css';
-import { supabase } from '../lib/supabaseClient';
+import { resourceApi } from '../lib/localBase';
+
+const fileToDataUrl = (file) => new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(new Error('Failed to read file'));
+    reader.readAsDataURL(file);
+});
 
 export default function TeacherUpload() {
     const { user, loading: authLoading, isTeacher } = useAuth();
     const [title, setTitle] = useState('');
     const [type, setType] = useState('note');
+    const [deadline, setDeadline] = useState('');
     const [field, setField] = useState('AIML');
     const [file, setFile] = useState(null);
     const [uploading, setUploading] = useState(false);
@@ -18,39 +26,29 @@ export default function TeacherUpload() {
     if (!isTeacher) return <Navigate to="/resources" />;
 
     const uploadResource = async (fileToUpload, chosenField, publicUrl) => {
-        const { error } = await supabase
-            .from('resources')
-            .insert([{
-                title: title || fileToUpload.name,
-                file_url: publicUrl,
-                type,
-                teacher_id: user.id,
-                field_of_study: chosenField,
-            }]);
-
-        if (error) throw error;
+        await resourceApi.create({
+            title: title || fileToUpload.name,
+            file_url: publicUrl,
+            type,
+            deadline: type === 'assignment' ? deadline : null,
+            teacher_id: user.id,
+            field_of_study: chosenField,
+        });
     };
 
     const handleUpload = async (e) => {
         e.preventDefault();
         if (!file) return setMessage({ text: 'Please select a file', type: 'error' });
+        if (type === 'assignment' && !deadline) {
+            return setMessage({ text: 'Please set assignment deadline', type: 'error' });
+        }
 
         setUploading(true);
         setMessage({ text: 'Uploading...', type: 'info' });
 
         try {
             const chosenField = field;
-
-            const filePath = `${chosenField}/${user.id}/${Date.now()}_${file.name}`;
-            const { data: storageData, error: uploadError } = await supabase.storage
-                .from('college-files')
-                .upload(filePath, file, { upsert: false });
-
-            if (uploadError) throw uploadError;
-
-            const publicUrl = supabase.storage
-                .from('college-files')
-                .getPublicUrl(storageData.path).data.publicUrl;
+            const publicUrl = await fileToDataUrl(file);
 
             await uploadResource(file, chosenField, publicUrl);
             alert(`Uploaded successfully to ${chosenField}!`);
@@ -58,6 +56,7 @@ export default function TeacherUpload() {
             setMessage({ text: 'Resource uploaded successfully!', type: 'success' });
             setTitle('');
             setFile(null);
+            setDeadline('');
             e.target.reset();
         } catch (err) {
             setMessage({ text: err.message, type: 'error' });
@@ -93,6 +92,18 @@ export default function TeacherUpload() {
                             <option value="assignment">Assignment</option>
                         </select>
                     </div>
+
+                    {type === 'assignment' && (
+                        <div className="form-group">
+                            <label>Deadline</label>
+                            <input
+                                type="date"
+                                value={deadline}
+                                onChange={(e) => setDeadline(e.target.value)}
+                                required
+                            />
+                        </div>
+                    )}
 
                     <div className="form-group">
                         <label>Field of Study</label>

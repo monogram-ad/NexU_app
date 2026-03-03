@@ -5,6 +5,8 @@ import './Auth.css';
 
 export default function Auth() {
     const [isLogin, setIsLogin] = useState(true);
+    const [identifier, setIdentifier] = useState('');
+    const [username, setUsername] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [role, setRole] = useState('student');
@@ -21,12 +23,18 @@ export default function Auth() {
         setLoading(true);
 
         try {
+            let authResult;
             if (isLogin) {
-                await signIn(email, password);
+                authResult = await signIn(identifier, password);
             } else {
-                await signUp(email, password, role, fieldOfStudy);
+                authResult = await signUp(email, username, password, role, role === 'student' ? fieldOfStudy : null);
             }
-            navigate('/dashboard');
+
+            if (authResult?.session) {
+                navigate('/dashboard');
+            } else {
+                setError('Account created. Please verify your email, then log in.');
+            }
         } catch (err) {
             setError(err.message || 'An error occurred during authentication');
         } finally {
@@ -44,16 +52,42 @@ export default function Auth() {
                     </div>
 
                     <form onSubmit={handleSubmit} className="auth-form">
-                        <div className="form-group">
-                            <label>Email Address</label>
-                            <input
-                                type="email"
-                                value={email}
-                                onChange={(e) => setEmail(e.target.value)}
-                                required
-                                placeholder="name@example.com"
-                            />
-                        </div>
+                        {isLogin ? (
+                            <div className="form-group">
+                                <label>Username or Email</label>
+                                <input
+                                    type="text"
+                                    value={identifier}
+                                    onChange={(e) => setIdentifier(e.target.value)}
+                                    required
+                                    placeholder="username or name@example.com"
+                                />
+                            </div>
+                        ) : (
+                            <>
+                                <div className="form-group">
+                                    <label>Username</label>
+                                    <input
+                                        type="text"
+                                        value={username}
+                                        onChange={(e) => setUsername(e.target.value)}
+                                        required
+                                        placeholder="your_username"
+                                    />
+                                </div>
+
+                                <div className="form-group">
+                                    <label>Email Address</label>
+                                    <input
+                                        type="email"
+                                        value={email}
+                                        onChange={(e) => setEmail(e.target.value)}
+                                        required
+                                        placeholder="name@example.com"
+                                    />
+                                </div>
+                            </>
+                        )}
 
                         <div className="form-group">
                             <label>Password</label>
@@ -88,17 +122,19 @@ export default function Auth() {
                                     </div>
                                 </div>
 
-                                <div className="form-group">
-                                    <label>Field of Study</label>
-                                    <select
-                                        value={fieldOfStudy}
-                                        onChange={(e) => setFieldOfStudy(e.target.value)}
-                                    >
-                                        <option value="AIML">BTech AIML</option>
-                                        <option value="IIOT">BTech IIOT</option>
-                                        <option value="CSE">BTech CSE</option>
-                                    </select>
-                                </div>
+                                {role === 'student' && (
+                                    <div className="form-group">
+                                        <label>Field of Study</label>
+                                        <select
+                                            value={fieldOfStudy}
+                                            onChange={(e) => setFieldOfStudy(e.target.value)}
+                                        >
+                                            <option value="AIML">BTech AIML</option>
+                                            <option value="IIOT">BTech IIOT</option>
+                                            <option value="CSE">BTech CSE</option>
+                                        </select>
+                                    </div>
+                                )}
                             </>
                         )}
 

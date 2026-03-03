@@ -3,8 +3,8 @@
     top: 1.5em;
     left: 50%;
     transform: translateX(-50%);
-    width: 90%;
-    max-width: 800px;
+    width: 84%;
+    max-width: 720px;
     z-index: 99;
     box-sizing: border-box;
 }

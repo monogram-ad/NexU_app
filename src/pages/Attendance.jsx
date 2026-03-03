@@ -1,66 +1,72 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../context/useAuth';
 import { Navigate } from 'react-router-dom';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import './Page.css';
-import { supabase } from '../lib/supabaseClient';
+import { attendanceApi, profileApi } from '../lib/localBase';
 
+const SUBJECT_OPTIONS = ['Physics', 'Chemistry', 'Maths'];
 export default function Attendance() {
-    const { user, profile, loading: authLoading, isTeacher, isStudent } = useAuth();
-    const [students, setStudents] = useState([]);
-    const [attendanceRecords, setAttendanceRecords] = useState([]);
+    const { user, profile, profileError, loading: authLoading, isTeacher, isStudent } = useAuth();
     const [selectedStudents, setSelectedStudents] = useState({});
-    const [loading, setLoading] = useState(true);
-    const [saving, setSaving] = useState(false);
+    const [selectedField, setSelectedField] = useState('ALL');
+    const [teacherSubject, setTeacherSubject] = useState('Physics');
+    const [studentSubject, setStudentSubject] = useState('ALL');
     const [message, setMessage] = useState('');
+    const queryClient = useQueryClient();
 
-    async function fetchStudents() {
-        setLoading(true);
-        const { data, error } = await supabase
-            .from('profiles')
-            .select('*')
-            .eq('role', 'student')
-            .eq('field_of_study', profile.field_of_study);
+    const studentsQuery = useQuery({
+        queryKey: ['students', selectedField],
+        enabled: !!user && !!profile && isTeacher,
+        queryFn: async () => {
+            return await profileApi.listStudents(selectedField);
+        },
+    });
 
-        if (error) {
-            setMessage('Error fetching students: ' + error.message);
-            setStudents([]);
-            setLoading(false);
-            return;
-        }
+    const attendanceQuery = useQuery({
+        queryKey: ['attendance', user?.id, studentSubject],
+        enabled: !!user && !!profile && isStudent,
+        queryFn: async () => {
+            const data = await attendanceApi.listForStudent(user.id, studentSubject);
+            return (data ?? []).map((record) => ({
+                ...record,
+                status: String(record.status || '').trim().toLowerCase(),
+            }));
+        },
+    });
 
-        setStudents(data ?? []);
-        setLoading(false);
-    }
+    const saveAttendanceMutation = useMutation({
+        mutationFn: async (records) => {
+            await attendanceApi.upsertMany(records);
+        },
+        onSuccess: () => {
+            setMessage(`Attendance saved successfully for ${new Date().toISOString().split('T')[0]} (${teacherSubject})`);
+            queryClient.invalidateQueries({ queryKey: ['students'] });
+            queryClient.invalidateQueries({ queryKey: ['attendance'] });
+        },
+        onError: (err) => {
+            setMessage('Error saving attendance: ' + (err?.message || 'Unknown error'));
+        },
+    });
 
-    async function fetchStudentAttendance() {
-        setLoading(true);
-        const { data, error } = await supabase
-            .from('attendance')
-            .select('*')
-            .eq('student_id', user.id)
-            .order('date', { ascending: false });
-
-        if (error) {
-            setMessage('Error fetching attendance: ' + error.message);
-            setAttendanceRecords([]);
-            setLoading(false);
-            return;
-        }
-
-        setAttendanceRecords(data ?? []);
-        setLoading(false);
-    }
+    const students = studentsQuery.data ?? [];
+    const attendanceRecords = attendanceQuery.data ?? [];
+    const loading = isTeacher ? studentsQuery.isLoading : attendanceQuery.isLoading;
+    const saving = saveAttendanceMutation.isPending;
 
     useEffect(() => {
-        if (user && profile) {
-            if (isTeacher) {
-                fetchStudents();
-            } else if (isStudent) {
-                fetchStudentAttendance();
-            }
+        if (studentsQuery.error) {
+            setMessage('Error fetching students: ' + studentsQuery.error.message);
+        } else if (attendanceQuery.error) {
+            setMessage('Error fetching attendance: ' + attendanceQuery.error.message);
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [user, profile, isTeacher, isStudent]);
+    }, [studentsQuery.error, attendanceQuery.error]);
+
+    useEffect(() => {
+        if (isTeacher) {
+            setSelectedStudents({});
+        }
+    }, [isTeacher, selectedField, teacherSubject]);
 
     const handleCheckboxChange = (studentId) => {
         setSelectedStudents(prev => ({
@@ -70,41 +76,50 @@ export default function Attendance() {
     };
 
     const saveAttendance = async () => {
-        setSaving(true);
         const today = new Date().toISOString().split('T')[0];
 
         const records = students.map(student => ({
             student_id: student.id,
             date: today,
+            subject: teacherSubject,
             status: selectedStudents[student.id] ? 'present' : 'absent',
             marked_by: user.id
         }));
 
-        const { error } = await supabase
-            .from('attendance')
-            .insert(records);
-
-        if (error) {
-            setMessage('Error saving attendance: ' + error.message);
-        } else {
-            setMessage('Attendance saved successfully for ' + today);
-        }
-        setSaving(false);
+        saveAttendanceMutation.mutate(records);
     };
 
-    if (authLoading || loading) return <div className="page-container">Loading...</div>;
+    if (authLoading || (loading && ((isTeacher && students.length === 0) || (isStudent && attendanceRecords.length === 0)))) return <div className="page-container">Loading...</div>;
     if (!user) return <Navigate to="/login" />;
+    if (profileError) return <div className="page-container">{profileError}</div>;
+    if (!profile) return <div className="page-container">Profile not found. Please sign out and log in again.</div>;
+    if (!isTeacher && !isStudent) return <div className="page-container">Unable to load attendance: invalid user role in profile.</div>;
 
     // STUDENT VIEW
     if (isStudent) {
         const totalClasses = attendanceRecords.length;
-        const attendedClasses = attendanceRecords.filter(r => r.status === 'present').length;
+        const attendedClasses = attendanceRecords.filter(r => String(r.status || '').trim().toLowerCase() === 'present').length;
         const percentage = totalClasses > 0 ? ((attendedClasses / totalClasses) * 100).toFixed(1) : 0;
+        const isRefreshing = attendanceQuery.isFetching && !attendanceQuery.isLoading;
 
         return (
             <div className="page-container">
                 <div className="page-content">
                     <h1>My Attendance</h1>
+                    {isRefreshing && (
+                        <p style={{ color: 'var(--color-gray)', marginBottom: '0.8rem', fontSize: '0.9rem' }}>
+                            Refreshing...
+                        </p>
+                    )}
+                    <div className="form-group" style={{ maxWidth: '280px', marginBottom: '1.5rem' }}>
+                        <label>Subject</label>
+                        <select value={studentSubject} onChange={(e) => setStudentSubject(e.target.value)}>
+                            <option value="ALL">All Subjects</option>
+                            {SUBJECT_OPTIONS.map((subject) => (
+                                <option key={subject} value={subject}>{subject}</option>
+                            ))}
+                        </select>
+                    </div>
                     <div className="stats-card" style={{
                         background: 'rgba(255,255,255,0.03)',
                         padding: '3rem',
@@ -143,8 +158,8 @@ export default function Attendance() {
                                     justifyContent: 'space-between'
                                 }}>
                                     <span>{record.date}</span>
-                                    <span style={{ color: record.status === 'present' ? '#4CAF50' : '#ff6a41', fontWeight: 600 }}>
-                                        {record.status.toUpperCase()}
+                                    <span style={{ color: String(record.status || '').trim().toLowerCase() === 'present' ? '#4CAF50' : '#ff6a41', fontWeight: 600 }}>
+                                        {String(record.status || '').toUpperCase()}
                                     </span>
                                 </div>
                             ))}
@@ -160,9 +175,31 @@ export default function Attendance() {
         <div className="page-container">
             <div className="page-content">
                 <h1>Mark Attendance</h1>
+                {studentsQuery.isFetching && !studentsQuery.isLoading && (
+                    <p style={{ color: 'var(--color-gray)', marginBottom: '0.8rem', fontSize: '0.9rem' }}>
+                        Refreshing...
+                    </p>
+                )}
                 <p style={{ color: 'var(--color-gray)', marginBottom: '2rem' }}>
-                    Field: {profile.field_of_study} | Date: {new Date().toLocaleDateString()}
+                    Field: {selectedField === 'ALL' ? 'All Branches' : selectedField} | Subject: {teacherSubject} | Date: {new Date().toLocaleDateString()}
                 </p>
+                <div className="form-group" style={{ maxWidth: '280px', marginBottom: '1.5rem' }}>
+                    <label>Filter Branch</label>
+                    <select value={selectedField} onChange={(e) => setSelectedField(e.target.value)}>
+                        <option value="ALL">All Branches</option>
+                        <option value="AIML">BTech AIML</option>
+                        <option value="IIOT">BTech IIOT</option>
+                        <option value="CSE">BTech CSE</option>
+                    </select>
+                </div>
+                <div className="form-group" style={{ maxWidth: '280px', marginBottom: '1.5rem' }}>
+                    <label>Subject</label>
+                    <select value={teacherSubject} onChange={(e) => setTeacherSubject(e.target.value)}>
+                        {SUBJECT_OPTIONS.map((subject) => (
+                            <option key={subject} value={subject}>{subject}</option>
+                        ))}
+                    </select>
+                </div>
 
                 <div className="attendance-table" style={{ background: 'rgba(255,255,255,0.02)', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
                     {students.map(student => (

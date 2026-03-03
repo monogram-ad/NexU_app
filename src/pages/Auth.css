@@ -72,6 +72,16 @@
     transition: all 0.3s ease;
 }
 
+.form-group select {
+    background-color: #000;
+    color: #fff;
+}
+
+.form-group select option {
+    background-color: #000;
+    color: #fff;
+}
+
 .form-group input:focus,
 .form-group select:focus {
     outline: none;
