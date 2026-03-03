@@ -1,19 +1,17 @@
 import Hero from '../components/Hero';
 import StickySection from '../components/StickySection';
+import './HomePage.css';
 
 export default function HomePage() {
     return (
         <>
             <Hero />
             <StickySection />
-            <footer style={{
-                padding: '20vh 0',
-                textAlign: 'center',
-                backgroundColor: 'var(--color-black)',
-                borderTop: 'none'
-            }}>
-                <h2>Still in development</h2>
-                <p style={{ color: 'var(--color-gray)', marginTop: '20px' }}>And will be updated in the future.</p>
+            <footer className="home-credits">
+                <div className="home-credits-inner">
+                    <p className="home-credits-label">Developed By</p>
+                    <h2 className="home-credits-names">Gagandeep Singh <span>and</span> Bivash Chakraborty</h2>
+                </div>
             </footer>
         </>
     );

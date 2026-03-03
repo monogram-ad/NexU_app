@@ -11,7 +11,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3001;
 
 const dataDir = path.join(__dirname, 'data');
 fs.mkdirSync(dataDir, { recursive: true });
@@ -30,6 +30,7 @@ const AUTH_WINDOW_MS = 1000 * 60 * 15;
 const MAX_FILE_DATA_URL_LEN = 12 * 1024 * 1024;
 const VALID_BRANCHES = new Set(['AIML', 'IIOT', 'CSE']);
 const VALID_SUBJECTS = new Set(['Physics', 'Chemistry', 'Maths']);
+const ALLOWED_EMAIL_DOMAIN = 'example.com';
 
 const authAttempts = new Map();
 
@@ -66,7 +67,11 @@ const authRateLimit = (req, res, next) => {
 };
 
 const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-const isValidUsername = (username) => /^[a-z0-9_]{3,30}$/.test(username);
+const isAllowedEmailDomain = (email) => {
+  const domain = String(email || '').trim().toLowerCase().split('@')[1] || '';
+  return domain === ALLOWED_EMAIL_DOMAIN;
+};
+const isValidUsername = (username) => /^[A-Za-z0-9_]{3,30}$/.test(username);
 const sanitizeUsername = (value) =>
   String(value || '')
     .trim()
@@ -269,7 +274,7 @@ if (!profileColumns.some((column) => column.name === 'username')) {
   db.exec('ALTER TABLE profiles ADD COLUMN username TEXT');
 }
 
-const usernameExistsStmt = db.prepare('SELECT 1 FROM users WHERE username = ? LIMIT 1');
+const usernameExistsStmt = db.prepare('SELECT 1 FROM users WHERE lower(username) = lower(?) LIMIT 1');
 const updateUserUsernameStmt = db.prepare('UPDATE users SET username = ? WHERE id = ?');
 const updateProfileUsernameStmt = db.prepare('UPDATE profiles SET username = ? WHERE id = ?');
 
@@ -415,7 +420,7 @@ const normalizedRole = (role) => (role === 'teacher' ? 'teacher' : 'student');
 app.post('/api/auth/signup', authRateLimit, (req, res) => {
   const { email, username, password, role, fieldOfStudy } = req.body || {};
   const normalizedEmail = String(email || '').trim().toLowerCase();
-  let normalizedUsername = String(username || '').trim().toLowerCase();
+  let normalizedUsername = String(username || '').trim();
 
   if (!normalizedUsername && normalizedEmail) {
     normalizedUsername = normalizeGeneratedUsername(normalizedEmail.split('@')[0]);
@@ -429,8 +434,12 @@ app.post('/api/auth/signup', authRateLimit, (req, res) => {
     return res.status(400).json({ error: 'Invalid email format' });
   }
 
+  if (!isAllowedEmailDomain(normalizedEmail)) {
+    return res.status(400).json({ error: `Only @${ALLOWED_EMAIL_DOMAIN} email addresses are allowed` });
+  }
+
   if (!isValidUsername(normalizedUsername)) {
-    return res.status(400).json({ error: 'Username must be 3-30 chars using lowercase letters, numbers, underscore only' });
+    return res.status(400).json({ error: 'Username must be 3-30 chars using letters, numbers, underscore only' });
   }
 
   if (!isValidPassword(password)) {
@@ -442,7 +451,7 @@ app.post('/api/auth/signup', authRateLimit, (req, res) => {
     return res.status(409).json({ error: 'User already registered' });
   }
 
-  const existingUsername = db.prepare('SELECT id FROM users WHERE username = ?').get(normalizedUsername);
+  const existingUsername = db.prepare('SELECT id FROM users WHERE lower(username) = lower(?)').get(normalizedUsername);
   if (existingUsername) {
     return res.status(409).json({ error: 'Username already taken' });
   }
@@ -503,7 +512,7 @@ app.post('/api/auth/signin', authRateLimit, (req, res) => {
     return res.status(400).json({ error: 'Identifier and password are required' });
   }
 
-  const user = db.prepare('SELECT * FROM users WHERE email = ? OR username = ?').get(normalizedIdentifier, normalizedIdentifier);
+  const user = db.prepare('SELECT * FROM users WHERE lower(email) = ? OR lower(username) = ?').get(normalizedIdentifier, normalizedIdentifier);
   if (!user || !verifyPassword(rawPassword, user.password)) {
     return res.status(401).json({ error: 'Invalid login credentials' });
   }

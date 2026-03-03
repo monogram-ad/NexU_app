@@ -37,6 +37,8 @@
     line-height: 0.8;
     margin: 0;
     letter-spacing: -0.05em;
+    -webkit-text-stroke: 3px rgba(0, 0, 0, 0.9);
+    paint-order: stroke fill;
     pointer-events: none;
     /* Let clicks pass through if needed */
 }

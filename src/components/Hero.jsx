@@ -62,7 +62,7 @@ export default function Hero() {
 
             <div className="white-slide" ref={whiteSlideRef}>
                 <div className="hero-subtitle-container" ref={subtitleRef}>
-                    <h2 className="hero-subtitle">redefining communication and tracking for students</h2>
+                    <h2 className="hero-subtitle">Redefining Communication and Tracking for Students</h2>
                 </div>
             </div>
 
