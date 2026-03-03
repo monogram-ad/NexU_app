@@ -1,6 +1,6 @@
 .page-container {
     min-height: 100vh;
-    background-color: #0a0e1a;
+    background-color: #000000;
     color: #f0f0f0;
     padding-top: 15vh;
     padding-left: 5vw;
@@ -85,7 +85,7 @@
     margin-bottom: 1rem;
     margin-top: 0;
     font-weight: 500;
-    color: #555;
+    color: #000;
 }
 
 .split-page-middle h2 {
@@ -145,7 +145,7 @@
 
 .split-page-middle .feature-list li {
     font-size: 0.95rem;
-    color: var(--color-gray);
+    color: #000;
     line-height: 1.5;
     margin-bottom: 0.75rem;
     position: relative;
@@ -157,7 +157,7 @@
     content: '→';
     position: absolute;
     left: 0;
-    color: var(--color-white);
+    color: #000;
     opacity: 0.5;
 }
 
@@ -197,4 +197,184 @@
 
 .invert-logo {
     filter: invert(1);
+}
+
+.features-modern-page {
+    background:
+        radial-gradient(1200px 600px at 10% -10%, rgba(255, 224, 102, 0.14), transparent 55%),
+        radial-gradient(1000px 560px at 100% 0%, rgba(76, 110, 245, 0.16), transparent 58%),
+        #000;
+}
+
+.features-modern-content {
+    max-width: 1180px;
+    width: min(1180px, 96vw);
+}
+
+.features-modern-hero {
+    margin-bottom: 2.8rem;
+}
+
+.features-modern-kicker {
+    margin: 0 0 0.55rem 0;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-size: 0.78rem;
+    color: rgba(255, 255, 255, 0.76);
+    font-weight: 700;
+}
+
+.features-modern-title {
+    margin: 0 0 0.9rem 0;
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    line-height: 0.95;
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+}
+
+.features-modern-subtitle {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.8);
+    max-width: 720px;
+    line-height: 1.5;
+    font-size: 1.03rem;
+}
+
+.features-modern-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(280px, 1fr));
+    gap: 1.15rem;
+}
+
+.features-modern-card {
+    position: relative;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.018));
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: 18px;
+    padding: 1.3rem 1.3rem 1.4rem 1.3rem;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+}
+
+.features-modern-chip {
+    display: inline-flex;
+    min-width: 50px;
+    height: 28px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    color: #000;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    font-size: 0.72rem;
+    margin-bottom: 0.8rem;
+}
+
+.features-modern-card h2 {
+    margin: 0 0 0.6rem 0;
+    font-size: clamp(1.2rem, 2.5vw, 1.9rem);
+    line-height: 1.05;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+}
+
+.features-modern-card p {
+    margin: 0 0 0.8rem 0;
+    color: rgba(255, 255, 255, 0.83);
+    line-height: 1.45;
+    font-size: 0.96rem;
+}
+
+.features-modern-card ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.features-modern-card li {
+    font-size: 0.92rem;
+    color: rgba(255, 255, 255, 0.92);
+    line-height: 1.45;
+    padding-left: 1rem;
+    position: relative;
+}
+
+.features-modern-card li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.52em;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.72);
+}
+
+@media (max-width: 900px) {
+    .features-modern-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Shared form styles for internal pages (upload, assignments, matrix, attendance) */
+.page-content .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    margin-bottom: 0.7rem;
+}
+
+.page-content .form-group label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-gray);
+}
+
+.page-content .form-group input,
+.page-content .form-group select,
+.page-content input,
+.page-content select {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    padding: 0.72rem 0.9rem;
+    color: var(--color-white);
+    font-family: inherit;
+    font-size: 0.96rem;
+    transition: border-color 0.25s ease, background-color 0.25s ease;
+}
+
+.page-content .form-group input:focus,
+.page-content .form-group select:focus,
+.page-content input:focus,
+.page-content select:focus {
+    outline: none;
+    border-color: rgba(255, 255, 255, 0.45);
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.page-container .auth-submit {
+    margin-top: 0.7rem;
+    padding: 0.85rem 1rem;
+    background: var(--color-white);
+    color: var(--color-black);
+    border: none;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.25s ease, opacity 0.25s ease;
+}
+
+.page-container .auth-submit:hover:not(:disabled) {
+    background: #e3e3e3;
+}
+
+.page-container .auth-submit:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }

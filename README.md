@@ -1,68 +1,99 @@
-# NEXU - College Management Application
+# NEXU ERP (Local SQLite Edition)
 
 <p align="center">
   <img src="./NEXU.png" alt="NEXU Logo" width="200" />
 </p>
 
-## Overview
-NEXU is a centralized college management and communication platform designed to unify the academic experience. It addresses the fragmentation of campus services by combining attendance tracking, assignment management, scheduling, and official communication into a single, cohesive ecosystem.
+NEXU is a role-based college ERP web app for students and teachers.
+The project now runs fully on a local Node.js + SQLite backend (no Supabase required).
+
+## Project Status
+
+This project is currently in active development.
+
+## What It Includes
+
+- Username + email based authentication
+- Role-based access
+  - Student: dashboard, attendance view, resources, matrix channels
+  - Teacher: dashboard, attendance marking, resource upload, matrix channels
+- Subject-wise attendance tracking (`Physics`, `Chemistry`, `Maths`)
+- Branch-wise resources (`AIML`, `IIOT`, `CSE`)
+- Notes and assignments split in the student resources page
+- Assignment deadlines with calendar view + hover deadline preview
+- Matrix-style channel messaging (Announcements, Faculty Desk, Project Groups)
+- Modern black ERP-style UI and animated module cards
 
 ## Tech Stack
 
-### Frontend
-- **React**: Declarative, component-driven UI for building dynamic interfaces.
-- **Vite**: Next-generation frontend tooling for rapid development and optimized production builds.
+- Frontend: React + Vite + React Router
+- Data fetching/cache: TanStack Query
+- Backend: Node.js + Express
+- Database: SQLite via `node:sqlite`
+- Security headers: Helmet
 
-### Backend & Security
-- **Node.js & Express**: Serves the application and handles routing.
-- **Helmet**: Middleware implementation enforcing strict HTTP security headers (CSP, HSTS, X-Frame-Options) to protect against common web vulnerabilities.
-- **Matrix Protocol**: Open standard framework providing a secure, decentralized, and end-to-end encrypted infrastructure for all real-time chat and communication features.
+## Project Structure
 
-### Mobile Development
-- **Android Studio**: The primary IDE used for building the native mobile application, seamlessly integrating all core features (attendance, PYQs, Matrix chat) into a performant mobile experience.
+- `src/` React app
+- `server.js` Express API + SQLite schema/bootstrap + static file serving
+- `data/nexu.db` SQLite database file (auto-created)
 
-## Core Features
-1. **Real-time Attendance**: Automated tracking and threshold alerts.
-2. **Assignments Management**: Centralized hub for coursework submission and review.
-3. **Dynamic Time Table**: Real-time schedule organization and room allocations.
-4. **Exam Timings**: Syllabus integration and countdown tracking.
-5. **Semester-Wise Organization**: Logical grouping for current courses and historical grade records.
-6. **Integrated PYQ Library**: Direct API connection to the college library for Previous Year Questions.
-7. **Secure Matrix Communication**: Decentralized, encrypted infrastructure for official institutional messaging.
+## API Overview
+
+Main API groups served from `server.js`:
+
+- `/api/auth/*` signup, signin, session, signout
+- `/api/profiles/*` profile lookup and student list
+- `/api/attendance/*` student attendance fetch + teacher upsert
+- `/api/resources` notes/assignment create + list by branch
+- `/api/submissions` student submissions
+- `/api/channels/*` channel list and channel messages
 
 ## Getting Started
 
-### Prerequisites
-- Node.js installed locally
+## 1. Install
 
-### Installation
-1. Clone the repository.
-2. Run `npm install` to install all dependencies.
-
-### Development Server
-Run the following command to start the Vite development environment:
 ```bash
-npm run dev
+npm install
 ```
-Note: Ensure you disable or relax the strict Content Security Policy (CSP) in `server.js` if you encounter hot-module-reloading (HMR) issues during local development.
 
-### Production Build
-To create an optimized static build and serve it securely via the Express backend:
-1. Build the frontend:
-```bash
-npm run build
-```
-2. Start the secure server:
+## 2. Run in Development
+
+You need both servers running:
+
+Terminal 1 (API server on `3000`):
 ```bash
 npm start
 ```
+
+Terminal 2 (Vite dev server, usually `5173`):
+```bash
+npm run dev
 ```
-The application will be available at `http://localhost:3000`.
+
+Vite proxies `/api` requests to `http://localhost:3000`.
+
+## 3. Production Build
+
+```bash
+npm run build
+npm start
 ```
 
-## THIS IS THE INTRO PAGE OF THE PROJECT THAT IS YET TO BE DEVELOPED WITH THE HELP OF THIS WEBSITE AND ANDOIRD STUDIO
+Open: `http://localhost:3000`
 
-THE WEBSITE WILL BE SETUPED WITH REDIRECT TO THE PLACE TO MAINTAIN THESE RESPECTIVELY, FOLLOWING THE DEVELOPMENT OF THE ANDROID APP, SAME WILL BE DONE FOR THE IPHONES TOO
+## Default Database Behavior
 
-thanks
+On server start, `server.js` will automatically:
 
+- create required tables if missing
+- add missing migration columns (for example `username`, `deadline`)
+- create default channels
+
+No manual SQL setup is required for normal local use.
+
+## Notes
+
+- Uploaded files are currently stored as data URLs in SQLite through the API.
+- Session is local and tied to browser storage key: `nexu_session_token`.
+- If UI chunks look stale after updates, do a hard refresh (`Ctrl+Shift+R`).

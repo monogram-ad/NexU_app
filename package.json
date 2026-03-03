@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@studio-freight/lenis": "^1.0.42",
+    "@tanstack/react-query": "^5.90.21",
     "express": "^5.2.1",
     "gsap": "^3.14.2",
     "helmet": "^8.1.0",

@@ -3,8 +3,8 @@
     top: 1.5em;
     left: 50%;
     transform: translateX(-50%);
-    width: 90%;
-    max-width: 800px;
+    width: 84%;
+    max-width: 720px;
     z-index: 99;
     box-sizing: border-box;
 }
@@ -101,6 +101,24 @@
 
 .card-nav-cta-button:hover {
     background-color: #333;
+}
+
+.auth-nav-group {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    height: 100%;
+}
+
+.user-role-badge {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--color-gray);
+    letter-spacing: 0.05em;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
 }
 
 .card-nav-content {
